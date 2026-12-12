@@ -1,0 +1,23 @@
+{
+  "name": "codecollab",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Real-time collaborative code editor and code review platform",
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm -r --parallel dev",
+    "dev:client": "pnpm --filter client dev",
+    "dev:server": "pnpm --filter server dev",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "prettier": "^3.10.2",
+    "prettier-plugin-tailwindcss": "^0.8.1"
+  }
+}
