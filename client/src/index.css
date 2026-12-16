@@ -1,1 +1,191 @@
-@import "tailwindcss";
+@import 'tailwindcss';
+
+/*
+  CodeCollab design tokens. The values and roles are described in DESIGN.md.
+  Use these names in class names (bg-surface, text-muted, border-line...), never raw hex values.
+*/
+@theme {
+  --color-canvas: #04090b;
+  --color-surface: #0a1518;
+  --color-raised: #0f1e23;
+  --color-brand: #0e2730;
+  --color-line: #1a2e35;
+  --color-line-strong: #26424c;
+
+  --color-ink: #e7eff3;
+  --color-ink-2: #c5d3d9;
+  --color-muted: #93a9b3;
+  --color-faint: #7a919b;
+
+  --color-primary: #3c8caa;
+  --color-secondary: #215d73;
+  --color-accent: #28819f;
+  --color-spark: #ff8a5c;
+
+  --color-sun: #f2c14e;
+  --color-mint: #9fe3c9;
+  --color-danger: #ff8f9a;
+
+  --color-tint-tide: #0f2a33;
+  --color-tint-spark: #2b1710;
+  --color-tint-sun: #2a2310;
+  --color-tint-mint: #10261f;
+  --color-tint-danger: #2a1418;
+
+  --font-display: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --radius-chip: 6px;
+  --radius-control: 10px;
+  --radius-panel: 16px;
+  --radius-hero: 28px;
+
+  --ease-out-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  --animate-blink: blink 1s steps(1) infinite;
+  --animate-rise: rise 0.45s var(--ease-out-soft) both;
+
+  @keyframes blink {
+    50% { opacity: 0; }
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(10px); }
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-canvas text-ink font-sans antialiased;
+    font-size: 16px;
+    line-height: 1.55;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--color-secondary);
+    color: var(--color-ink);
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
+/* ---------- Version 2: light and depth ---------- */
+
+/* A hairline border that catches light at the top and fades down. */
+@utility edge {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--edge-fill, var(--color-surface)), var(--edge-fill, var(--color-surface))) padding-box,
+    linear-gradient(180deg, rgb(127 195 219 / 0.34), rgb(38 66 76 / 0.4) 38%, rgb(26 46 53 / 0.75)) border-box;
+}
+/* The 1px highlight along the top of a raised surface. */
+@utility sheen {
+  box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.05);
+}
+/* Text that fades from ink into the page, for very large display type. */
+@utility ink-fade {
+  background: linear-gradient(180deg, var(--color-ink) 30%, rgb(231 239 243 / 0.55));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@layer components {
+  /* A soft light that follows the pointer across a card (set --mx/--my from JS). */
+  .spotlight {
+    position: relative;
+    isolation: isolate;
+  }
+  .spotlight::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, -20%), rgb(60 140 170 / 0.14), transparent 60%);
+    opacity: 0.9;
+    pointer-events: none;
+  }
+  /* The author rule: a 4px bar in a person's color on the left of a line, comment or row. */
+  .author-rule {
+    border-left: 4px solid var(--rule, transparent);
+    /* square on the rule's side, whatever radius the element has */
+    border-top-left-radius: 0 !important;
+    border-bottom-left-radius: 0 !important;
+  }
+}
+
+/* Entrances. Scroll-linked where the browser supports it; elsewhere content simply shows. */
+@keyframes tilt-in {
+  from { opacity: 0; transform: rotateX(14deg) translateY(48px) scale(0.97); }
+}
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(28px); }
+}
+@keyframes draw {
+  from { transform: scaleX(0); }
+}
+@keyframes dash-flow {
+  to { stroke-dashoffset: -28; }
+}
+@keyframes drift-a {
+  0%, 100% { transform: translate(0, 0); }
+  30% { transform: translate(120px, 40px); }
+  60% { transform: translate(40px, 110px); }
+}
+@keyframes drift-b {
+  0%, 100% { transform: translate(0, 0); }
+  35% { transform: translate(-140px, 60px); }
+  70% { transform: translate(-60px, -30px); }
+}
+@keyframes drift-c {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(90px, -50px); }
+}
+@keyframes spin-slow {
+  to { transform: rotate(360deg); }
+}
+@keyframes breathe {
+  0%, 100% { opacity: 0.75; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.04); }
+}
+@keyframes flatten {
+  from { transform: perspective(2200px) rotateX(24deg) scale(0.9); opacity: 0.55; }
+  to { transform: none; opacity: 1; }
+}
+@supports (animation-timeline: view()) {
+  .flatten-on-scroll {
+    transform-origin: 50% 0%;
+    animation: flatten linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 38%;
+  }
+  .reveal {
+    animation: reveal linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 45%;
+  }
+  .draw {
+    transform-origin: left;
+    animation: draw linear both;
+    animation-timeline: view();
+    animation-range: entry 60% cover 45%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
