@@ -1,8 +1,8 @@
-
 import "dotenv/config";
 import { Pool } from "pg";
+import { env } from "@/config/env";
 
-const connectionString = process.env.DATABASE_URL;
+const connectionString = env.databaseUrl;
 
 if (!connectionString) {
   throw new Error("DATABASE_URL is missing from environment variables.");
@@ -10,9 +10,6 @@ if (!connectionString) {
 
 export const pool = new Pool({
   connectionString,
-  ssl: {
-    rejectUnauthorized: false,
-  },
   max: 10,
   idleTimeoutMillis: 30000,
   connectionTimeoutMillis: 10000,
