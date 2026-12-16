@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
-import { codeColors } from './typed';
+import { codeColors } from './typing';
 import { cn } from '@/components/ui';
 
 /**

@@ -1,7 +1,7 @@
 import { CursorTag, cn, spotlight } from '@/components/ui';
 import { ROLE_SUMMARY } from '@/lib/permissions';
 import type { RoomRole } from '@/lib/types';
-import { buildTrack } from './typed';
+import { buildTrack } from './typing';
 import { Typed } from './Typed';
 
 const INK = { you: '#3c8caa', mara: '#ff8a5c', theo: '#f2c14e', ines: '#9fe3c9' };

@@ -1,5 +1,5 @@
 import { CursorTag, cn } from '@/components/ui';
-import type { TypedChar } from './typed';
+import type { TypedChar } from './typing';
 
 /**
  * Renders a typed track. Untyped characters stay in the layout (invisible), so

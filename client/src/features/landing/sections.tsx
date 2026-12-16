@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { CursorTag, RoleBadge, cn, spotlight } from '@/components/ui';
-import { appear, buildTrack, codeColors, loopKeyframes } from './typed';
+import { appear, buildTrack, codeColors, loopKeyframes } from './typing';
 import { Typed } from './Typed';
 
 const INK = { you: '#3c8caa', mara: '#ff8a5c', theo: '#f2c14e', ines: '#9fe3c9' };

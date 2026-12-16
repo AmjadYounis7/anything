@@ -1,4 +1,4 @@
-import { codeColors } from '@/features/landing/typed';
+import { codeColors } from '@/features/landing/typing';
 import { cn } from './ui';
 
 /** A few lines of a room's file, highlighted, as a preview. Decorative: the room name says what it is. */
