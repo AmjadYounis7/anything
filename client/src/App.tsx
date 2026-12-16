@@ -17,6 +17,7 @@ const RoomWorkspace = lazy(() => import('@/pages/RoomWorkspace').then((m) => ({ 
 
 export function App() {
   return (
+    
     <BrowserRouter>
       <AuthProvider>
         <ToastProvider>

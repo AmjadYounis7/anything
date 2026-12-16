@@ -258,8 +258,19 @@ export function LogoMark({ size = 28 }: { size?: number }) {
 }
 
 export function Logo({ to = '/' }: { to?: string }) {
+  const handleClick = () => {
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth',
+    });
+  };
+
   return (
-    <Link to={to} className="flex min-h-11 items-center gap-2.5 font-display text-xl font-bold tracking-tight">
+    <Link
+      to={to}
+      onClick={handleClick}
+      className="flex min-h-11 items-center gap-2.5 font-display text-xl font-bold tracking-tight"
+    >
       <LogoMark />
       <span>CodeCollab</span>
     </Link>
