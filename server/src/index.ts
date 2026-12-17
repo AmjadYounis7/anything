@@ -2,7 +2,7 @@ import cors from "cors";
 import express from "express";
 import { env } from "@/config/env";
 import { connectDatabase } from "@/config/database";
-// import { errorHandler } from "@/middleware/error-handler";
+import { errorHandler } from "@/middleware/error-handler";
 import authRoutes from "@/routes/auth.routes";
 
 const app = express();
@@ -16,7 +16,7 @@ app.get("/api/health", (_req, res) => {
 
 app.use("/api/auth", authRoutes);
 
-// app.use(errorHandler);
+app.use(errorHandler);
 
 app.listen(env.port, async () => {
   await connectDatabase();
