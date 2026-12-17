@@ -29,4 +29,16 @@ export const userRepository = {
     const row = result.rows[0];
     return new User(row.id, row.username, row.email, row.created_at);
   },
+
+  async findById(id: number): Promise<User | null> {
+    const result = await pool.query(
+      "SELECT id, username, email, created_at FROM users WHERE id = $1",
+      [id],
+    );
+
+    const row = result.rows[0];
+    if (!row) return null;
+
+    return new User(row.id, row.username, row.email, row.created_at);
+  },
 };

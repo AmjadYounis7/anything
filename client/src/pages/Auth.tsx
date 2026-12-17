@@ -7,9 +7,13 @@ import {
 import { useTitle } from "@/lib/useTitle";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router";
 import { useAuth } from "@/lib/auth";
-import { EMAIL_RE } from "@/lib/format";
 import { Button, Logo, PasswordField, TextField } from "@/components/ui";
 import { CodeThumb } from "@/components/CodeThumb";
+import {
+  getFieldErrors,
+  loginSchema,
+  registerSchema,
+} from "@/features/auth/auth.schemas";
 
 const SNIPPET = `export async function retry<T>(
   task: () => Promise<T>,
@@ -143,30 +147,29 @@ export function Login() {
   const { user, login } = useAuth();
   const [params] = useSearchParams();
   const navigate = useNavigate();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [remember, setRemember] = useState(true);
+  const [form, setForm] = useState({ email: "", password: "" });
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
   if (user) return <Navigate to={nextFrom(params)} replace />;
 
-  const emailErr = !email.trim()
-    ? "Enter your email."
-    : !EMAIL_RE.test(email.trim())
-      ? "That doesn’t look like an email address."
-      : "";
-  const passErr = !password ? "Enter your password." : "";
+  const result = loginSchema.safeParse(form);
+  const errors = tried && !result.success ? getFieldErrors(result.error) : {};
+
+  const set =
+    (field: keyof typeof form) => (e: ChangeEvent<HTMLInputElement>) =>
+      setForm({ ...form, [field]: e.target.value });
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     setTried(true);
     setError("");
-    if (emailErr || passErr) return;
+    if (!result.success) return;
+
     setBusy(true);
     try {
-      await login(email.trim(), password, remember);
+      await login(result.data);
       navigate(nextFrom(params), { replace: true });
     } catch (err) {
       setError((err as Error).message);
@@ -196,26 +199,17 @@ export function Login() {
           label="Email"
           type="email"
           autoComplete="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          error={tried ? emailErr : ""}
+          value={form.email}
+          onChange={set("email")}
+          error={errors.email}
         />
         <PasswordField
           label="Password"
           autoComplete="current-password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          error={tried ? passErr : ""}
+          value={form.password}
+          onChange={set("password")}
+          error={errors.password}
         />
-        <label className="flex min-h-11 cursor-pointer items-center gap-3">
-          <input
-            type="checkbox"
-            checked={remember}
-            onChange={(e) => setRemember(e.target.checked)}
-            className="accent-primary size-5"
-          />
-          Keep me logged in on this device
-        </label>
         {error && (
           <p
             role="alert"
@@ -227,10 +221,6 @@ export function Login() {
         <Button type="submit" size="lg" className="w-full" loading={busy}>
           {busy ? "Logging in" : "Log in"}
         </Button>
-        <p className="text-muted text-sm">
-          Demo account: sam@codecollab.dev with any password of 8 or more
-          characters.
-        </p>
       </form>
     </AuthFrame>
   );
@@ -241,11 +231,11 @@ export function Register() {
   const { user, register } = useAuth();
   const [params] = useSearchParams();
   const navigate = useNavigate();
-  const [f, setF] = useState({
+  const [form, setForm] = useState({
     username: "",
     email: "",
     password: "",
-    confirm: "",
+    confirmPassword: "",
   });
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -253,37 +243,22 @@ export function Register() {
 
   if (user) return <Navigate to={nextFrom(params)} replace />;
 
-  const set = (k: keyof typeof f) => (e: ChangeEvent<HTMLInputElement>) =>
-    setF({ ...f, [k]: e.target.value });
-  const errs = {
-    username: !f.username.trim()
-      ? "Choose a username."
-      : !/^[a-z0-9._-]{3,24}$/i.test(f.username.trim())
-        ? "Use 3 to 24 letters, numbers, dots, dashes or underscores."
-        : "",
-    email: !f.email.trim()
-      ? "Enter your email."
-      : !EMAIL_RE.test(f.email.trim())
-        ? "That doesn’t look like an email address."
-        : "",
-    password:
-      f.password.length < 8
-        ? "Use 8 or more characters."
-        : !/\d/.test(f.password)
-          ? "Add at least one number."
-          : "",
-    confirm: f.confirm !== f.password ? "The two passwords don’t match." : "",
-  };
-  const invalid = Object.values(errs).some(Boolean);
+  const result = registerSchema.safeParse(form);
+  const errors = tried && !result.success ? getFieldErrors(result.error) : {};
+
+  const set =
+    (field: keyof typeof form) => (e: ChangeEvent<HTMLInputElement>) =>
+      setForm({ ...form, [field]: e.target.value });
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     setTried(true);
     setError("");
-    if (invalid) return;
+    if (!result.success) return;
+
     setBusy(true);
     try {
-      await register(f.username.trim(), f.email.trim(), f.password);
+      await register(result.data);
       navigate(nextFrom(params), { replace: true });
     } catch (err) {
       setError((err as Error).message);
@@ -312,33 +287,33 @@ export function Register() {
         <TextField
           label="Username"
           autoComplete="username"
-          value={f.username}
+          value={form.username}
           onChange={set("username")}
-          error={tried ? errs.username : ""}
+          error={errors.username}
           hint="Teammates see this next to your cursor and comments."
         />
         <TextField
           label="Email"
           type="email"
           autoComplete="email"
-          value={f.email}
+          value={form.email}
           onChange={set("email")}
-          error={tried ? errs.email : ""}
+          error={errors.email}
         />
         <PasswordField
           label="Password"
           autoComplete="new-password"
-          value={f.password}
+          value={form.password}
           onChange={set("password")}
-          error={tried ? errs.password : ""}
-          hint="8 or more characters, with at least one number."
+          error={errors.password}
+          hint="8 or more characters, with at least one letter and one number."
         />
         <PasswordField
           label="Type the password again"
           autoComplete="new-password"
-          value={f.confirm}
-          onChange={set("confirm")}
-          error={tried ? errs.confirm : ""}
+          value={form.confirmPassword}
+          onChange={set("confirmPassword")}
+          error={errors.confirmPassword}
         />
         {error && (
           <p

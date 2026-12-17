@@ -1,6 +1,6 @@
 import { Suspense, lazy } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router';
-import { AuthProvider, RequireAuth } from '@/lib/auth';
+import { RequireAuth } from '@/lib/auth';
 import { ToastProvider } from '@/components/ui';
 import { Landing } from '@/pages/Landing';
 import { Login, Register } from '@/pages/Auth';
@@ -19,25 +19,23 @@ export function App() {
   return (
     
     <BrowserRouter>
-      <AuthProvider>
-        <ToastProvider>
-          <Routes>
-            <Route path="/" element={<Landing />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/register" element={<Register />} />
-            <Route path="/dashboard" element={<RequireAuth><Dashboard /></RequireAuth>} />
-            <Route path="/rooms" element={<RequireAuth><PublicRooms /></RequireAuth>} />
-            <Route path="/rooms/new" element={<RequireAuth><CreateRoom /></RequireAuth>} />
-            <Route path="/rooms/:roomId" element={<RequireAuth><Suspense fallback={<p role="status" className="p-8 text-ink-2">Opening the room…</p>}><RoomWorkspace /></Suspense></RequireAuth>} />
-            <Route path="/rooms/:roomId/settings" element={<RequireAuth><RoomSettings /></RequireAuth>} />
-            {/* The two ways in from an invitation email: the link, or the code typed by hand. */}
-            <Route path="/invite/:token" element={<RequireAuth><InviteByLink /></RequireAuth>} />
-            <Route path="/join" element={<RequireAuth><InviteByCode /></RequireAuth>} />
-            <Route path="/profile" element={<RequireAuth><Profile /></RequireAuth>} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </ToastProvider>
-      </AuthProvider>
+      <ToastProvider>
+        <Routes>
+          <Route path="/" element={<Landing />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/dashboard" element={<RequireAuth><Dashboard /></RequireAuth>} />
+          <Route path="/rooms" element={<RequireAuth><PublicRooms /></RequireAuth>} />
+          <Route path="/rooms/new" element={<RequireAuth><CreateRoom /></RequireAuth>} />
+          <Route path="/rooms/:roomId" element={<RequireAuth><Suspense fallback={<p role="status" className="p-8 text-ink-2">Opening the room…</p>}><RoomWorkspace /></Suspense></RequireAuth>} />
+          <Route path="/rooms/:roomId/settings" element={<RequireAuth><RoomSettings /></RequireAuth>} />
+          {/* The two ways in from an invitation email: the link, or the code typed by hand. */}
+          <Route path="/invite/:token" element={<RequireAuth><InviteByLink /></RequireAuth>} />
+          <Route path="/join" element={<RequireAuth><InviteByCode /></RequireAuth>} />
+          <Route path="/profile" element={<RequireAuth><Profile /></RequireAuth>} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </ToastProvider>
     </BrowserRouter>
   );
 }
