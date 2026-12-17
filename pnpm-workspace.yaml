@@ -4,4 +4,5 @@ packages:
 
 # esbuild downloads its binary in an install script; allow it explicitly
 allowBuilds:
+  argon2: true
   esbuild: true
