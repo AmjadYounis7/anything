@@ -9,8 +9,8 @@ export class TokenPayload {
   ) {}
 }
 
-export function generateAccessToken(userId: number, role?: string): string {
-  return jwt.sign({ userId, role }, env.jwtAccessSecret, { expiresIn: "15m" });
+export function generateAccessToken(userId: number): string {
+  return jwt.sign({ userId }, env.jwtAccessSecret, { expiresIn: "15m" });
 }
 
 export function generateRefreshToken(userId: number): string {

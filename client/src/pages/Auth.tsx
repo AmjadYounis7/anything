@@ -88,10 +88,6 @@ function AuthVisual() {
           </p>
         </div>
       </div>
-
-      {/* <p className="absolute inset-x-0 bottom-9 px-10 text-center font-display text-3xl leading-tight font-semibold tracking-[-0.03em] text-ink">
-        Write, discuss and improve<br />code together.
-      </p> */}
     </div>
   );
 }

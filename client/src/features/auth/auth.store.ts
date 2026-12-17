@@ -4,7 +4,6 @@ import type { LoginInput, RegisterInput } from "./auth.schemas";
 
 type AuthState = {
   user: AuthUser | null;
-  accessToken: string | null;
   isCheckingSession: boolean;
   register: (input: RegisterInput) => Promise<void>;
   login: (input: LoginInput) => Promise<void>;
@@ -15,41 +14,37 @@ type AuthState = {
 
 export const useAuthStore = create<AuthState>()((set, get) => ({
   user: null,
-  accessToken: null,
   isCheckingSession: true,
 
   async register(input) {
-    const { user, accessToken } = await authApi.register(input);
-    set({ user, accessToken });
+    const { user } = await authApi.register(input);
+    set({ user });
   },
 
   async login(input) {
-    const { user, accessToken } = await authApi.login(input);
-    set({ user, accessToken });
+    const { user } = await authApi.login(input);
+    set({ user });
   },
 
   async logout() {
-    set({ user: null, accessToken: null });
+    set({ user: null });
     await authApi.logout().catch(() => {});
   },
 
   async restoreSession() {
     try {
-      const { accessToken } = await authApi.refresh();
-      const { user } = await authApi.me(accessToken);
-      set({ user, accessToken });
+      await authApi.refresh();
+      const { user } = await authApi.me();
+      set({ user });
     } catch {
-      set({ user: null, accessToken: null });
+      set({ user: null });
     } finally {
       set({ isCheckingSession: false });
     }
   },
 
   async reloadUser() {
-    const { accessToken } = get();
-    if (!accessToken) return;
-
-    const { user } = await authApi.me(accessToken);
+    const { user } = await authApi.me();
     set({ user });
   },
 }));

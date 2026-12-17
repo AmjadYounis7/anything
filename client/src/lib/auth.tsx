@@ -2,6 +2,7 @@ import { useMemo, type ReactNode } from "react";
 import { Navigate, useLocation } from "react-router";
 import type { AuthUser } from "@/features/auth/auth.api";
 import { useAuthStore } from "@/features/auth/auth.store";
+import { Spinner } from "@/components/ui";
 import type { User } from "./types";
 
 const DEFAULT_COLOR = "#ff8a5c";
@@ -41,12 +42,16 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const isCheckingSession = useAuthStore((state) => state.isCheckingSession);
   const location = useLocation();
-
+  console.log("RequireAuth: user", user);
   if (isCheckingSession) {
     return (
-      <p role="status" className="text-ink-2 p-8">
-        Loading…
-      </p>
+      <div
+        role="status"
+        aria-label="Loading"
+        className="flex min-h-dvh items-center justify-center"
+      >
+        <Spinner className="size-12 text-spark" />
+      </div>
     );
   }
 

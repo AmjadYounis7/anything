@@ -3,8 +3,11 @@ import { AppError } from "@/utils/AppError";
 import { verifyAccessToken } from "@/utils/tokens";
 
 export const requireAuth: RequestHandler = (req, res, next) => {
-  const header = req.headers.authorization ?? "";
-  const token = header.startsWith("Bearer ") ? header.slice(7) : "";
+  const token = req.cookies?.accessToken;
+  if (!token) {
+    next(new AppError(401, "Please log in again."));
+    return;
+  }
 
   try {
     res.locals.userId = verifyAccessToken(token).userId;

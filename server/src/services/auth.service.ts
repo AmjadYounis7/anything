@@ -12,7 +12,6 @@ import {
   generateRefreshToken,
   verifyRefreshToken,
 } from "@/utils/tokens";
-
 export class LoginInput {
   constructor(
     public email: string,
@@ -55,7 +54,7 @@ export const authService = {
   async login(input: LoginInput) {
     const email = input.email.trim().toLowerCase();
 
-    const result = await pool.query<LoginUser>(
+    const result = await pool.query(
       `
       SELECT id, username, email, password_hash
       FROM users
@@ -88,6 +87,7 @@ export const authService = {
         id: user.id,
         username: user.username,
         email: user.email,
+        role: user.role,
       },
       accessToken,
       refreshToken,

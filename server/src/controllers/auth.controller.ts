@@ -1,16 +1,28 @@
 import type { Request, Response } from "express";
-import { REFRESH_COOKIE_NAME, refreshCookieOptions } from "@/config/cookies";
+import {
+  REFRESH_COOKIE_NAME,
+  CookieOptions,
+  ACCESS_COOKIE_NAME,
+} from "@/config/cookies";
 import { loginSchema } from "@/schemas/auth.schema";
 import { authService } from "@/services/auth.service";
 import { AppError } from "@/utils/AppError";
 import { validateRegister } from "@/validators/auth.validator";
 
 const SEVEN_DAYS = 7 * 24 * 60 * 60 * 1000;
+const FIFTEEN_MINUTES = 15 * 60 * 1000;
 
 function setRefreshCookie(res: Response, refreshToken: string) {
   res.cookie(REFRESH_COOKIE_NAME, refreshToken, {
-    ...refreshCookieOptions,
+    ...CookieOptions,
     maxAge: SEVEN_DAYS,
+  });
+}
+
+function setAccessCookie(res: Response, accessToken: string) {
+  res.cookie(ACCESS_COOKIE_NAME, accessToken, {
+    ...CookieOptions,
+    maxAge: FIFTEEN_MINUTES,
   });
 }
 
@@ -20,11 +32,11 @@ export const authController = {
     const result = await authService.register(input);
 
     setRefreshCookie(res, result.refreshToken);
+    setAccessCookie(res, result.accessToken);
 
     res.status(201).json({
       message: "Account created.",
       user: result.user,
- 
     });
   },
 
@@ -41,11 +53,11 @@ export const authController = {
     }
 
     setRefreshCookie(res, result.refreshToken);
+    setAccessCookie(res, result.accessToken);
 
     res.status(200).json({
       message: "Login successful",
       user: result.user,
-      accessToken: result.accessToken,
     });
   },
 
@@ -55,13 +67,14 @@ export const authController = {
     );
 
     if (!result) {
-      res.clearCookie(REFRESH_COOKIE_NAME, refreshCookieOptions);
+      res.clearCookie(REFRESH_COOKIE_NAME, CookieOptions);
       throw new AppError(401, "Please log in again.");
     }
 
     setRefreshCookie(res, result.refreshToken);
+    setAccessCookie(res, result.accessToken);
 
-    res.status(200).json({ accessToken: result.accessToken });
+    res.status(200).json({ message: "Token refreshed" });
   },
 
   async me(_req: Request, res: Response): Promise<void> {
@@ -79,7 +92,8 @@ export const authController = {
 
     await authService.logout(refreshToken);
 
-    res.clearCookie(REFRESH_COOKIE_NAME, refreshCookieOptions);
+    res.clearCookie(REFRESH_COOKIE_NAME, CookieOptions);
+    res.clearCookie(ACCESS_COOKIE_NAME, CookieOptions);
 
     res.status(200).json({
       message: "Logout successful",

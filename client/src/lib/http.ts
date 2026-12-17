@@ -12,7 +12,6 @@ export class HttpError extends Error {
 export class RequestOptions {
   method?: "GET" | "POST";
   body?: unknown;
-  token?: string | null;
 }
 
 export async function request<T>(
@@ -21,7 +20,6 @@ export async function request<T>(
 ): Promise<T> {
   const headers: Record<string, string> = {};
   if (options.body !== undefined) headers["Content-Type"] = "application/json";
-  if (options.token) headers.Authorization = `Bearer ${options.token}`;
 
   let response: Response;
   try {

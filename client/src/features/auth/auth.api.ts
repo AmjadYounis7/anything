@@ -29,6 +29,7 @@ export const authApi = {
   },
 
   login(input: LoginInput) {
+    console.log("authApi.login input:", input);
     return request<AuthSession>("/api/auth/login", {
       method: "POST",
       body: input,
@@ -36,13 +37,13 @@ export const authApi = {
   },
 
   refresh() {
-    return request<{ accessToken: string }>("/api/auth/refresh", {
+    return request<{ message: string }>("/api/auth/refresh", {
       method: "POST",
     });
   },
 
-  me(accessToken: string) {
-    return request<{ user: AuthUser }>("/api/auth/me", { token: accessToken });
+  me() {
+    return request<{ user: AuthUser }>("/api/auth/me");
   },
 
   logout() {

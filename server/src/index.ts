@@ -5,6 +5,7 @@ import { connectDatabase } from "@/config/database";
 import { errorHandler } from "@/middleware/error-handler";
 import cookieParser from "cookie-parser";
 import authRoutes from "@/routes/auth.routes";
+import roomsRoutes from "@/routes/rooms.routes";
 
 const app = express();
 
@@ -17,6 +18,7 @@ app.get("/api/health", (_req, res) => {
 });
 
 app.use("/api/auth", authRoutes);
+app.use("/api/rooms", roomsRoutes);
 
 app.use(errorHandler);
 
