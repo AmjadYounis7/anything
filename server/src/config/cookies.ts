@@ -7,4 +7,4 @@ export const CookieOptions = {
   httpOnly: true,
   sameSite: "lax",
   secure: env.isProduction,
-} as co
+} as const;

@@ -1,6 +1,10 @@
 import type { Request, Response } from "express";
 import { roomService } from "@/services/room.service";
-import { roomIdSchema, userIdSchema } from "@/schemas/room.schema";
+import {
+  joinRoomSchema,
+  roomIdSchema,
+  userIdSchema,
+} from "@/schemas/room.schema";
 import { AppError } from "@/utils/AppError";
 
 export const roomsController = {
@@ -26,5 +30,18 @@ export const roomsController = {
 
     const stats = await roomService.getStats(parsed.data);
     res.json({ stats });
+  },
+
+  async join(req: Request, res: Response) {
+    const userId = userIdSchema.safeParse(res.locals.userId);
+    if (!userId.success) throw new AppError(401, "Authentication required");
+
+    const body = joinRoomSchema.safeParse(req.body);
+    if (!body.success) {
+      throw new AppError(400, body.error.issues[0]?.message ?? "Invalid body");
+    }
+
+    const result = await roomService.joinRoom(userId.data, body.data.token);
+    res.status(201).json(result);
   },
 };

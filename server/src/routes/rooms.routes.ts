@@ -9,6 +9,7 @@ router.use(requireAuth);
 
 router.get("/", asyncHandler(roomsController.list));
 router.get("/stats", asyncHandler(roomsController.stats));
+router.post("/join", asyncHandler(roomsController.join));
 router.get(
   "/:roomId",
   requireRoomMember(),

@@ -1,7 +1,11 @@
+import type { Pool, PoolClient } from "pg";
 import { pool } from "@/config/database";
+
+type Db = Pool | PoolClient;
+
 export const roomRepository = {
-  async findById(id: number) {
-    const { rows } = await pool.query("SELECT * FROM rooms WHERE id = $1", [
+  async findById(id: number, db: Db = pool) {
+    const { rows } = await db.query("SELECT * FROM rooms WHERE id = $1", [
       id,
     ]);
     const row = rows[0];
