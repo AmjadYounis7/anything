@@ -6,4 +6,3 @@ packages:
 allowBuilds:
   argon2: true
   esbuild: true
-  argon2: true

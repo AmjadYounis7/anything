@@ -12,11 +12,6 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
     return;
   }
 
-  if (err instanceof AppError) {
-    res.status(err.status).json({ message: err.message });
-    return;
-  }
-
   if (err?.code === "23505") {
     res.status(409).json({ message: "Already exists" });
     return;

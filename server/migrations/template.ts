@@ -39,7 +39,7 @@ export async function up(pgm: MigrationBuilder): Promise<void> {
       role VARCHAR(10) NOT NULL,
       joined_at TIMESTAMP NOT NULL DEFAULT NOW(),
       CONSTRAINT room_members_role_check
-        CHECK (role IN ('owner', 'guest')),
+        CHECK (role IN ('owner', 'editor','guest')),
       CONSTRAINT room_members_unique_user
         UNIQUE (room_id, user_id)
     );
@@ -57,7 +57,7 @@ export async function up(pgm: MigrationBuilder): Promise<void> {
       expires_at TIMESTAMP NOT NULL,
       created_at TIMESTAMP NOT NULL DEFAULT NOW(),
       CONSTRAINT invitations_role_check
-        CHECK (invited_role IN ('owner', 'guest')),
+        CHECK (invited_role IN ('editor','guest')),
       CONSTRAINT invitations_status_check
         CHECK (status IN ('pending', 'accepted', 'declined', 'expired')),
       CONSTRAINT invitations_email_lowercase

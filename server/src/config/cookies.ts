@@ -1,12 +1,10 @@
-
-import type { CookieOptions } from "express";
 import { env } from "@/config/env";
 
 export const REFRESH_COOKIE_NAME = "refreshToken";
+export const ACCESS_COOKIE_NAME = "accessToken";
 
-export const refreshCookieOptions: CookieOptions = {
+export const CookieOptions = {
   httpOnly: true,
   sameSite: "lax",
   secure: env.isProduction,
-  path: "/api/auth",
-};
+} as co

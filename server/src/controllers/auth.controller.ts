@@ -1,25 +1,48 @@
-import type { Request, Response, NextFunction } from "express";
+import type { Request, Response } from "express";
+import {
+  REFRESH_COOKIE_NAME,
+  CookieOptions,
+  ACCESS_COOKIE_NAME,
+} from "@/config/cookies";
 import { loginSchema } from "@/schemas/auth.schema";
 import { authService } from "@/services/auth.service";
+import { AppError } from "@/utils/AppError";
 import { validateRegister } from "@/validators/auth.validator";
 
+const SEVEN_DAYS = 7 * 24 * 60 * 60 * 1000;
+const FIFTEEN_MINUTES = 15 * 60 * 1000;
+
+function setRefreshCookie(res: Response, refreshToken: string) {
+  res.cookie(REFRESH_COOKIE_NAME, refreshToken, {
+    ...CookieOptions,
+    maxAge: SEVEN_DAYS,
+  });
+}
+
+function setAccessCookie(res: Response, accessToken: string) {
+  res.cookie(ACCESS_COOKIE_NAME, accessToken, {
+    ...CookieOptions,
+    maxAge: FIFTEEN_MINUTES,
+  });
+}
+
 export const authController = {
-  async register(req: Request, res: Response) {
+  async register(req: Request, res: Response): Promise<void> {
     const input = validateRegister(req.body);
-    const user = await authService.register(input);
-    res.status(201).json({ message: "Account created.", user });
+    const result = await authService.register(input);
+
+    setRefreshCookie(res, result.refreshToken);
+    setAccessCookie(res, result.accessToken);
+
+    res.status(201).json({
+      message: "Account created.",
+      user: result.user,
+    });
   },
 
-  async logout(req: Request, res: Response) {
-    await authService.logout(req.cookies?.[REFRESH_COOKIE_NAME]);
-import { AppError } from "@/utils/AppError";
-import { REFRESH_COOKIE_NAME, refreshCookieOptions } from "@/config/cookies";
-
-export const authController = {
-  async login(req: Request, res: Response, next: NextFunction): Promise<void> {
+  async login(req: Request, res: Response): Promise<void> {
     const validation = loginSchema.safeParse(req.body);
 
-    console.log("hit login");
     if (!validation.success) {
       throw new AppError(400, "Invalid email or password format.");
     }
@@ -28,22 +51,49 @@ export const authController = {
     if (!result) {
       throw new AppError(401, "Invalid email or password.");
     }
-    res.cookie(REFRESH_COOKIE_NAME, result.refreshToken, {
-      ...refreshCookieOptions,
-      maxAge: 7 * 24 * 60 * 60 * 1000,
-    });
+
+    setRefreshCookie(res, result.refreshToken);
+    setAccessCookie(res, result.accessToken);
 
     res.status(200).json({
       message: "Login successful",
       user: result.user,
     });
   },
-  async logout(req: Request, res: Response, next: NextFunction): Promise<void> {
+
+  async refresh(req: Request, res: Response): Promise<void> {
+    const result = await authService.refresh(
+      req.cookies?.[REFRESH_COOKIE_NAME],
+    );
+
+    if (!result) {
+      res.clearCookie(REFRESH_COOKIE_NAME, CookieOptions);
+      throw new AppError(401, "Please log in again.");
+    }
+
+    setRefreshCookie(res, result.refreshToken);
+    setAccessCookie(res, result.accessToken);
+
+    res.status(200).json({ message: "Token refreshed" });
+  },
+
+  async me(_req: Request, res: Response): Promise<void> {
+    const user = await authService.getUser(res.locals.userId);
+
+    if (!user) {
+      throw new AppError(404, "User not found.");
+    }
+
+    res.status(200).json({ user });
+  },
+
+  async logout(req: Request, res: Response): Promise<void> {
     const refreshToken = req.cookies?.[REFRESH_COOKIE_NAME];
 
     await authService.logout(refreshToken);
 
-    res.clearCookie(REFRESH_COOKIE_NAME, refreshCookieOptions);
+    res.clearCookie(REFRESH_COOKIE_NAME, CookieOptions);
+    res.clearCookie(ACCESS_COOKIE_NAME, CookieOptions);
 
     res.status(200).json({
       message: "Logout successful",
