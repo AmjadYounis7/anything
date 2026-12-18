@@ -2,6 +2,7 @@ import { roomMemberRepository } from "@/repositories/roomMember.repository";
 import { roomRepository } from "@/repositories/room.repository";
 import type { RoomRole } from "@/types/roles";
 import { AppError } from "@/utils/AppError";
+import { CreateRoomInput } from "@/schemas/room.schema";
 
 export const roomService = {
   async getRoleOrThrow(roomId: number, userId: number): Promise<RoomRole> {
@@ -25,5 +26,9 @@ export const roomService = {
 
   async getStats(userId: number) {
     return roomRepository.getStatsForUser(userId);
+  },
+
+  async createRoom(userId: number, input: CreateRoomInput) {
+    return roomRepository.create(userId, input);
   },
 };

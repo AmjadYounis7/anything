@@ -7,6 +7,7 @@ const router = Router();
 
 router.use(requireAuth);
 
+router.post("/", asyncHandler(roomsController.create));
 router.get("/", asyncHandler(roomsController.list));
 router.get("/stats", asyncHandler(roomsController.stats));
 router.get(

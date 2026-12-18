@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
 import { roomService } from "@/services/room.service";
-import { roomIdSchema, userIdSchema } from "@/schemas/room.schema";
+import { createRoomSchema, roomIdSchema, userIdSchema } from "@/schemas/room.schema";
 import { AppError } from "@/utils/AppError";
 
 export const roomsController = {
@@ -26,5 +26,26 @@ export const roomsController = {
 
     const stats = await roomService.getStats(parsed.data);
     res.json({ stats });
+  },
+
+  async create(req: Request, res: Response) {
+    const userId = userIdSchema.safeParse(res.locals.userId);
+
+    if (!userId.success) {
+      throw new AppError(401, "Authentication required");
+    }
+
+    const validation = createRoomSchema.safeParse(req.body);
+
+    if (!validation.success) {
+      throw new AppError(400, "Invalid room information");
+    }
+
+    const room = await roomService.createRoom(userId.data, validation.data);
+
+    res.status(201).json({
+      message: "Room created successfully",
+      room,
+    });
   },
 };
