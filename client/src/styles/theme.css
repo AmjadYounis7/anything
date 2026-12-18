@@ -1,0 +1,55 @@
+@theme {
+  --color-canvas: #04090b;
+  --color-surface: #0a1518;
+  --color-raised: #0f1e23;
+  --color-brand: #0e2730;
+  --color-line: #1a2e35;
+  --color-line-strong: #26424c;
+
+  --color-ink: #e7eff3;
+  --color-ink-2: #c5d3d9;
+  --color-muted: #93a9b3;
+  --color-faint: #7a919b;
+
+  --color-primary: #3c8caa;
+  --color-secondary: #215d73;
+  --color-accent: #28819f;
+  --color-spark: #ff8a5c;
+
+  --color-sun: #f2c14e;
+  --color-mint: #9fe3c9;
+  --color-danger: #ff8f9a;
+
+  --color-tint-tide: #0f2a33;
+  --color-tint-spark: #2b1710;
+  --color-tint-sun: #2a2310;
+  --color-tint-mint: #10261f;
+  --color-tint-danger: #2a1418;
+
+  --font-display:
+    "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --radius-chip: 6px;
+  --radius-control: 10px;
+  --radius-panel: 16px;
+  --radius-hero: 28px;
+
+  --ease-out-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  --animate-blink: blink 1s steps(1) infinite;
+  --animate-rise: rise 0.45s var(--ease-out-soft) both;
+
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+}

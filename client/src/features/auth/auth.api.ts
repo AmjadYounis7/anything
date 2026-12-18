@@ -10,10 +10,7 @@ export class AuthUser {
 }
 
 export class AuthSession {
-  constructor(
-    public user: AuthUser,
-    public accessToken: string,
-  ) {}
+  constructor(public user: AuthUser) {}
 }
 
 export const authApi = {
@@ -29,7 +26,6 @@ export const authApi = {
   },
 
   login(input: LoginInput) {
-    console.log("authApi.login input:", input);
     return request<AuthSession>("/api/auth/login", {
       method: "POST",
       body: input,
