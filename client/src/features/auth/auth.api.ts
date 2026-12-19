@@ -1,5 +1,5 @@
 import { request } from "@/lib/http";
-import type { LoginInput, RegisterInput } from "./auth.schemas";
+import type { LoginInput, ProfileInput, RegisterInput } from "./auth.schemas";
 
 export class AuthUser {
   constructor(
@@ -32,14 +32,15 @@ export const authApi = {
     });
   },
 
-  refresh() {
-    return request<{ message: string }>("/api/auth/refresh", {
-      method: "POST",
-    });
-  },
-
   me() {
     return request<{ user: AuthUser }>("/api/auth/me");
+  },
+
+  updateProfile(input: ProfileInput) {
+    return request<{ user: AuthUser }>("/api/users/me", {
+      method: "PATCH",
+      body: input,
+    });
   },
 
   logout() {

@@ -25,32 +25,43 @@ export const loginSchema = z.object({
   password: z.string().min(1, MESSAGES.passwordRequired),
 });
 
+const username = z
+  .string()
+  .trim()
+  .min(1, MESSAGES.usernameRequired)
+  .min(3, MESSAGES.usernameLength)
+  .max(50, MESSAGES.usernameLength)
+  .regex(/^[a-zA-Z0-9_-]+$/, MESSAGES.usernameCharacters);
+
+const password = z
+  .string()
+  .min(1, MESSAGES.passwordRequired)
+  .min(8, MESSAGES.passwordLength)
+  .max(128, MESSAGES.passwordLength)
+  .regex(/[a-zA-Z]/, MESSAGES.passwordStrength)
+  .regex(/[0-9]/, MESSAGES.passwordStrength);
+
 export const registerSchema = z
-  .object({
-    username: z
-      .string()
-      .trim()
-      .min(1, MESSAGES.usernameRequired)
-      .min(3, MESSAGES.usernameLength)
-      .max(50, MESSAGES.usernameLength)
-      .regex(/^[a-zA-Z0-9_-]+$/, MESSAGES.usernameCharacters),
-    email,
-    password: z
-      .string()
-      .min(1, MESSAGES.passwordRequired)
-      .min(8, MESSAGES.passwordLength)
-      .max(128, MESSAGES.passwordLength)
-      .regex(/[a-zA-Z]/, MESSAGES.passwordStrength)
-      .regex(/[0-9]/, MESSAGES.passwordStrength),
-    confirmPassword: z.string(),
-  })
+  .object({ username, email, password, confirmPassword: z.string() })
   .refine((form) => form.password === form.confirmPassword, {
     path: ["confirmPassword"],
     message: MESSAGES.passwordsDontMatch,
   });
 
+// Leaving "New password" empty keeps the current one.
+export const profileSchema = z.object({
+  username,
+  email,
+  currentPassword: z.string().min(1, MESSAGES.passwordRequired),
+  newPassword: z
+    .string()
+    .transform((value) => value || undefined)
+    .pipe(password.optional()),
+});
+
 export type LoginInput = z.infer<typeof loginSchema>;
 export type RegisterInput = z.infer<typeof registerSchema>;
+export type ProfileInput = z.infer<typeof profileSchema>;
 
 export function getFieldErrors(error: z.ZodError): Record<string, string> {
   const errors: Record<string, string> = {};

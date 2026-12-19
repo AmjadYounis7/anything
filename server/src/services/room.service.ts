@@ -1,9 +1,11 @@
-import { pool } from "@/config/database";
-import { invitationRepository } from "@/repositories/invitation.repository";
+import { withTransaction } from "@/config/database";
+import {
+  PUBLIC_PAGE_SIZE,
+  roomRepository,
+} from "@/repositories/room.repository";
 import { roomMemberRepository } from "@/repositories/roomMember.repository";
-import { roomRepository } from "@/repositories/room.repository";
-import { userRepository } from "@/repositories/user.repository";
-import type { RoomRole } from "@/types/roles";
+import type { PublicRoomsQuery, RoomFormInput } from "@/schemas/room.schema";
+import { RoomRole } from "@/types/roles";
 import { AppError } from "@/utils/AppError";
 
 export const roomService = {
@@ -22,6 +24,7 @@ export const roomService = {
     if (!room) throw new AppError(404, "Room not found");
     return room;
   },
+
   async listMyRooms(userId: number) {
     return roomRepository.findForUser(userId);
   },
@@ -30,56 +33,46 @@ export const roomService = {
     return roomRepository.getStatsForUser(userId);
   },
 
-  // Joining always goes through an email invitation, for public and
-  // private rooms alike. The invitation must have been sent to the logged-in
-  // user's email, still be pending and not be expired. The user gets the
-  // invited role and the invitation is marked accepted.
-  async joinRoom(userId: number, token: string) {
-    const user = await userRepository.findById(userId);
-    if (!user) throw new AppError(401, "Authentication required");
+  async listPublic(query: PublicRoomsQuery, userId: number) {
+    const { rooms, total } = await roomRepository.findPublic(query, userId);
+    return {
+      rooms,
+      page: query.page,
+      totalPages: Math.max(1, Math.ceil(total / PUBLIC_PAGE_SIZE)),
+    };
+  },
 
-    const client = await pool.connect();
-    try {
-      await client.query("BEGIN");
+  // The creator becomes the owner in the same transaction.
+  async createRoom(userId: number, input: RoomFormInput) {
+    return withTransaction(async (client) => {
+      const room = await roomRepository.create(userId, input, client);
+      await roomMemberRepository.add(room.id, userId, RoomRole.Owner, client);
+      return room;
+    });
+  },
 
-      const invitation = await invitationRepository.findByTokenForUpdate(
-        token,
-        client,
-      );
-      if (!invitation) throw new AppError(404, "Invitation not found");
+  async updateRoom(roomId: number, input: RoomFormInput) {
+    await roomRepository.update(roomId, input);
+    return this.getRoom(roomId);
+  },
 
-      if (invitation.inviteeEmail !== user.email.toLowerCase()) {
-        throw new AppError(403, "This invitation was sent to another email");
-      }
-      if (invitation.status !== "pending") {
-        throw new AppError(410, "This invitation is no longer valid");
-      }
-      if (invitation.expiresAt.getTime() <= Date.now()) {
-        throw new AppError(410, "This invitation has expired");
-      }
+  async deleteRoom(roomId: number) {
+    await roomRepository.delete(roomId);
+  },
 
-      const room = await roomRepository.findById(invitation.roomId, client);
-      if (!room) throw new AppError(404, "Room not found");
-
-      const member = await roomMemberRepository.add(
-        room.id,
-        userId,
-        invitation.invitedRole,
-        client,
-      );
-      if (!member) {
-        throw new AppError(409, "You are already a member of this room");
-      }
-
-      await invitationRepository.markAccepted(invitation.id, client);
-
-      await client.query("COMMIT");
-      return { room, role: member.role, joinedAt: member.joinedAt };
-    } catch (err) {
-      await client.query("ROLLBACK");
-      throw err;
-    } finally {
-      client.release();
+  // Anyone can join a public room, always as a guest.
+  async joinPublicRoom(roomId: number, userId: number) {
+    const room = await this.getRoom(roomId);
+    if (room.visibility !== "public") {
+      throw new AppError(403, "This room is private. You need an invitation.");
     }
+
+    const member = await roomMemberRepository.add(
+      roomId,
+      userId,
+      RoomRole.Guest,
+    );
+    if (!member) throw new AppError(409, "You are already in this room");
+    return { room, role: member.role };
   },
 };

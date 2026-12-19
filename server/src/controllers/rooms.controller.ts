@@ -1,47 +1,57 @@
 import type { Request, Response } from "express";
-import { roomService } from "@/services/room.service";
 import {
-  joinRoomSchema,
+  publicRoomsQuerySchema,
+  roomFormSchema,
   roomIdSchema,
-  userIdSchema,
 } from "@/schemas/room.schema";
-import { AppError } from "@/utils/AppError";
+import { roomService } from "@/services/room.service";
+import { notifyRoom } from "@/socket";
+import { validate } from "@/utils/validate";
 
 export const roomsController = {
-  async getOne(req: Request, res: Response) {
-    const parsed = roomIdSchema.safeParse(req.params.roomId);
-    if (!parsed.success) {
-      throw new AppError(400, "Invalid room id");
-    }
-    const room = await roomService.getRoom(parsed.data);
-    res.json({ room, role: res.locals.role });
-  },
   async list(_req: Request, res: Response) {
-    const parsed = userIdSchema.safeParse(res.locals.userId);
-    if (!parsed.success) throw new AppError(401, "Authentication required");
-
-    const rooms = await roomService.listMyRooms(parsed.data);
+    const rooms = await roomService.listMyRooms(res.locals.userId);
     res.json({ rooms });
   },
 
   async stats(_req: Request, res: Response) {
-    const parsed = userIdSchema.safeParse(res.locals.userId);
-    if (!parsed.success) throw new AppError(401, "Authentication required");
-
-    const stats = await roomService.getStats(parsed.data);
+    const stats = await roomService.getStats(res.locals.userId);
     res.json({ stats });
   },
 
-  async join(req: Request, res: Response) {
-    const userId = userIdSchema.safeParse(res.locals.userId);
-    if (!userId.success) throw new AppError(401, "Authentication required");
+  async listPublic(req: Request, res: Response) {
+    const query = validate(publicRoomsQuerySchema, req.query);
+    res.json(await roomService.listPublic(query, res.locals.userId));
+  },
 
-    const body = joinRoomSchema.safeParse(req.body);
-    if (!body.success) {
-      throw new AppError(400, body.error.issues[0]?.message ?? "Invalid body");
-    }
+  async getOne(_req: Request, res: Response) {
+    const room = await roomService.getRoom(res.locals.roomId);
+    res.json({ room, role: res.locals.role });
+  },
 
-    const result = await roomService.joinRoom(userId.data, body.data.token);
+  async create(req: Request, res: Response) {
+    const input = validate(roomFormSchema, req.body);
+    const room = await roomService.createRoom(res.locals.userId, input);
+    res.status(201).json({ message: "Room created", room });
+  },
+
+  async update(req: Request, res: Response) {
+    const input = validate(roomFormSchema, req.body);
+    const room = await roomService.updateRoom(res.locals.roomId, input);
+    notifyRoom(room.id, "room:updated");
+    res.json({ message: "Room updated", room });
+  },
+
+  async remove(_req: Request, res: Response) {
+    await roomService.deleteRoom(res.locals.roomId);
+    notifyRoom(res.locals.roomId, "room:deleted");
+    res.json({ message: "Room deleted" });
+  },
+
+  async joinPublic(req: Request, res: Response) {
+    const roomId = validate(roomIdSchema, req.params.roomId);
+    const result = await roomService.joinPublicRoom(roomId, res.locals.userId);
+    notifyRoom(roomId, "members:changed");
     res.status(201).json(result);
   },
 };

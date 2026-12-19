@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { closeSocket } from "@/lib/socket";
 import { authApi, type AuthUser } from "./auth.api";
 import type { LoginInput, RegisterInput } from "./auth.schemas";
 
@@ -9,10 +10,10 @@ type AuthState = {
   login: (input: LoginInput) => Promise<void>;
   logout: () => Promise<void>;
   restoreSession: () => Promise<void>;
-  reloadUser: () => Promise<void>;
+  setUser: (user: AuthUser) => void;
 };
 
-export const useAuthStore = create<AuthState>()((set, get) => ({
+export const useAuthStore = create<AuthState>()((set) => ({
   user: null,
   isCheckingSession: true,
 
@@ -28,12 +29,13 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
 
   async logout() {
     set({ user: null });
+    closeSocket();
     await authApi.logout().catch(() => {});
   },
 
+  // /me refreshes the session by itself when the access cookie expired.
   async restoreSession() {
     try {
-      await authApi.refresh();
       const { user } = await authApi.me();
       set({ user });
     } catch {
@@ -43,8 +45,7 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
     }
   },
 
-  async reloadUser() {
-    const { user } = await authApi.me();
+  setUser(user) {
     set({ user });
   },
 }));

@@ -9,34 +9,56 @@ export enum RoomVisibility {
   Private = "private",
 }
 
-export class RoomMember {
-  constructor(
-    public userId: number,
-    public role: RoomRole,
-  ) {}
-}
+export type RoomMember = { userId: number; username: string; role: RoomRole };
 
-export class Room {
-  constructor(
-    public id: number,
-    public createdBy: number,
-    public name: string,
-    public description: string | null,
-    public mainLanguage: string,
-    public visibility: RoomVisibility,
-    public code: string,
-    public createdAt: string,
-    public updatedAt: string,
-    public role: RoomRole,
-    public members: RoomMember[],
-  ) {}
-}
+export type Room = {
+  id: number;
+  createdBy: number;
+  name: string;
+  description: string | null;
+  mainLanguage: string;
+  visibility: RoomVisibility;
+  code: string;
+  createdAt: string;
+  updatedAt: string;
+  role: RoomRole;
+  members: RoomMember[];
+};
 
-export class RoomStats {
-  constructor(
-    public owned: number,
-    public joined: number,
-    public commentsThisWeek: number,
-    public commentsOnYourRooms: number,
-  ) {}
-}
+export type RoomStats = {
+  owned: number;
+  joined: number;
+  commentsThisWeek: number;
+  commentsOnYourRooms: number;
+};
+
+export type RoomFormValues = {
+  name: string;
+  description: string;
+  mainLanguage: string;
+  visibility: RoomVisibility;
+};
+
+export type PublicRoom = Omit<Room, "role" | "members"> & {
+  ownerName: string;
+  memberCount: number;
+  myRole: RoomRole | null;
+};
+
+export type PublicRoomsPage = {
+  rooms: PublicRoom[];
+  page: number;
+  totalPages: number;
+};
+
+export type Invitation = {
+  token: string;
+  role: RoomRole;
+  roomId: number;
+  roomName: string;
+  invitedBy: string;
+  expiresAt: string;
+};
+
+export const canWrite = (role: RoomRole | null) =>
+  role === RoomRole.Owner || role === RoomRole.Editor;

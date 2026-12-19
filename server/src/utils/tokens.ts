@@ -14,7 +14,11 @@ export function generateAccessToken(userId: number): string {
 }
 
 export function generateRefreshToken(userId: number): string {
-  return jwt.sign({ userId }, env.jwtRefreshSecret, { expiresIn: "7d" });
+  // A random id keeps two tokens made in the same second different.
+  return jwt.sign({ userId }, env.jwtRefreshSecret, {
+    expiresIn: "7d",
+    jwtid: crypto.randomUUID(),
+  });
 }
 
 export function verifyAccessToken(token: string): TokenPayload {

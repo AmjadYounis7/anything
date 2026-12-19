@@ -2,8 +2,7 @@ import { useParams } from "react-router";
 import { useTitle } from "@/lib/useTitle";
 import { AppPage } from "@/components/layout/AppPage";
 import { Button, ErrorState, LinkButton, Skeleton } from "@/components/ui";
-import { CodeViewer } from "@/features/editor/CodeViewer";
-import { RoomHeader } from "@/features/room/components/RoomHeader";
+import { RoomWorkspace } from "@/features/room/components/RoomWorkspace";
 import { useRoom } from "@/features/room/useRoom";
 
 export function RoomPage() {
@@ -15,12 +14,12 @@ export function RoomPage() {
     return (
       <AppPage wide>
         <Skeleton className="mb-8 h-24 max-w-xl" />
-        <Skeleton className="rounded-panel h-[420px]" />
+        <Skeleton className="rounded-panel h-[480px]" />
       </AppPage>
     );
   }
 
-  if (error || !room) {
+  if (error || !room || !role) {
     return (
       <AppPage>
         <ErrorState
@@ -41,14 +40,7 @@ export function RoomPage() {
 
   return (
     <AppPage wide>
-      <RoomHeader room={room} role={role} />
-      <div className="edge rounded-panel overflow-hidden [--edge-fill:#060d10]">
-        <CodeViewer
-          code={room.code}
-          language={room.mainLanguage}
-          label={`Code of ${room.name}`}
-        />
-      </div>
+      <RoomWorkspace room={room} role={role} reload={reload} />
     </AppPage>
   );
 }

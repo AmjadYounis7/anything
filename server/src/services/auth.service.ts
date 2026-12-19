@@ -1,42 +1,40 @@
-import { pool } from "@/config/database";
-import argon2 from "argon2";
-import type { User } from "@/models/user.model";
 import { refreshTokenRepository } from "@/repositories/refreshToken.repository";
 import { userRepository } from "@/repositories/user.repository";
+import type { LoginInput } from "@/schemas/auth.schema";
+import type { ProfileInput } from "@/schemas/profile.schema";
 import type { RegisterInput } from "@/schemas/register.schema";
 import { AppError } from "@/utils/AppError";
 import { sha256 } from "@/utils/hash";
-import { hashPassword } from "@/utils/password";
+import { hashPassword, verifyPassword } from "@/utils/password";
 import {
   generateAccessToken,
   generateRefreshToken,
   verifyRefreshToken,
 } from "@/utils/tokens";
-export class LoginInput {
-  constructor(
-    public email: string,
-    public password: string,
-  ) {}
+
+async function createTokens(userId: number) {
+  const accessToken = generateAccessToken(userId);
+  const refreshToken = generateRefreshToken(userId);
+  await refreshTokenRepository.create(userId, sha256(refreshToken));
+  return { accessToken, refreshToken };
 }
 
-export class LoginUser {
-  constructor(
-    public id: number,
-    public username: string,
-    public email: string,
-    public password_hash: string,
-  ) {}
+async function checkNameAndEmailAreFree(
+  username: string,
+  email: string,
+  userId = 0,
+) {
+  if (await userRepository.emailExists(email, userId)) {
+    throw new AppError(409, "Email already in use");
+  }
+  if (await userRepository.usernameExists(username, userId)) {
+    throw new AppError(409, "Username already taken");
+  }
 }
 
 export const authService = {
   async register(input: RegisterInput) {
-    if (await userRepository.emailExists(input.email)) {
-      throw new AppError(409, "Email already in use");
-    }
-
-    if (await userRepository.usernameExists(input.username)) {
-      throw new AppError(409, "Username already taken");
-    }
+    await checkNameAndEmailAreFree(input.username, input.email);
 
     const passwordHash = await hashPassword(input.password);
     const user = await userRepository.create(
@@ -45,55 +43,23 @@ export const authService = {
       passwordHash,
     );
 
-    const accessToken = generateAccessToken(user.id);
-    const refreshToken = await this.createRefreshToken(user.id);
-
-    return { user, accessToken, refreshToken };
+    return { user, ...(await createTokens(user.id)) };
   },
 
+  // Returns null for a wrong email or password, so both look the same.
   async login(input: LoginInput) {
-    const email = input.email.trim().toLowerCase();
-
-    const result = await pool.query(
-      `
-      SELECT id, username, email, password_hash
-      FROM users
-      WHERE email = $1
-      LIMIT 1
-      `,
-      [email],
-    );
-
-    const user = result.rows[0];
-
-    if (!user) {
+    const found = await userRepository.findPasswordHash({ email: input.email });
+    if (!found || !(await verifyPassword(input.password, found.hash))) {
       return null;
     }
 
-    const passwordIsValid = await argon2.verify(
-      user.password_hash,
-      input.password,
-    );
+    const user = await userRepository.findById(found.id);
+    if (!user) return null;
 
-    if (!passwordIsValid) {
-      return null;
-    }
-
-    const accessToken = generateAccessToken(user.id);
-    const refreshToken = await this.createRefreshToken(user.id);
-
-    return {
-      user: {
-        id: user.id,
-        username: user.username,
-        email: user.email,
-        role: user.role,
-      },
-      accessToken,
-      refreshToken,
-    };
+    return { user, ...(await createTokens(user.id)) };
   },
 
+  // Swaps a valid refresh token for a new pair. Each token works only once.
   async refresh(refreshToken: string | undefined) {
     if (!refreshToken) return null;
 
@@ -109,34 +75,32 @@ export const authService = {
     );
     if (deleted === 0) return null;
 
-    const accessToken = generateAccessToken(userId);
-    const newRefreshToken = await this.createRefreshToken(userId);
-
-    return { accessToken, refreshToken: newRefreshToken };
+    return createTokens(userId);
   },
 
-  async getUser(userId: number): Promise<User | null> {
+  async getUser(userId: number) {
     return userRepository.findById(userId);
   },
 
-  async createRefreshToken(userId: number): Promise<string> {
-    const refreshToken = generateRefreshToken(userId);
-    const tokenHash = sha256(refreshToken);
+  async updateProfile(userId: number, input: ProfileInput) {
+    const found = await userRepository.findPasswordHash({ id: userId });
+    if (!found || !(await verifyPassword(input.currentPassword, found.hash))) {
+      throw new AppError(400, "Current password is wrong.");
+    }
 
-    await pool.query(
-      `
-      INSERT INTO refresh_tokens (user_id, token_hash, expires_at)
-      VALUES ($1, $2, NOW() + INTERVAL '7 days')
-      `,
-      [userId, tokenHash],
-    );
+    await checkNameAndEmailAreFree(input.username, input.email, userId);
 
-    return refreshToken;
+    return userRepository.update(userId, {
+      username: input.username,
+      email: input.email,
+      passwordHash: input.newPassword
+        ? await hashPassword(input.newPassword)
+        : undefined,
+    });
   },
 
   async logout(refreshToken: string | undefined): Promise<void> {
     if (!refreshToken) return;
-
     await refreshTokenRepository.deleteByTokenHash(sha256(refreshToken));
   },
 };

@@ -39,3 +39,15 @@ export const IconArrow = ({ className }: P) => (
     <path d="M4 10h12M11 5l5 5-5 5" />
   </svg>
 );
+export const IconSearch = ({ className }: P) => (
+  <svg {...base} className={className}>
+    <circle cx="9" cy="9" r="5.5" />
+    <path d="m13 13 4 4" />
+  </svg>
+);
+export const IconUser = ({ className }: P) => (
+  <svg {...base} className={className}>
+    <circle cx="10" cy="7" r="3.5" />
+    <path d="M3.5 17a6.5 6.5 0 0 1 13 0" />
+  </svg>
+);

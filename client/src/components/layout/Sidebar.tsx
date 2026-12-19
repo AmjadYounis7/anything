@@ -1,6 +1,11 @@
 import { NavLink, useNavigate } from "react-router";
 import { Avatar, Logo, cn } from "@/components/ui";
-import { IconLogout, IconRooms } from "@/components/icons";
+import {
+  IconLogout,
+  IconRooms,
+  IconSearch,
+  IconUser,
+} from "@/components/icons";
 import { useAuthStore } from "@/features/auth/auth.store";
 import { useCurrentUser } from "@/features/auth/useCurrentUser";
 
@@ -33,6 +38,12 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
       <nav aria-label="Main" className="flex flex-col gap-1">
         <NavLink to="/dashboard" onClick={onNavigate} className={navItemClass}>
           <IconRooms /> Your rooms
+        </NavLink>
+        <NavLink to="/explore" onClick={onNavigate} className={navItemClass}>
+          <IconSearch /> Public rooms
+        </NavLink>
+        <NavLink to="/profile" onClick={onNavigate} className={navItemClass}>
+          <IconUser /> Profile
         </NavLink>
       </nav>
       <div className="border-line mt-auto flex flex-col gap-1 border-t pt-4">
