@@ -4,9 +4,14 @@ import {
   CookieOptions,
   ACCESS_COOKIE_NAME,
 } from "@/config/cookies";
-import { loginSchema } from "@/schemas/auth.schema";
+import {
+  forgotPasswordSchema,
+  loginSchema,
+  resetPasswordSchema,
+} from "@/schemas/auth.schema";
 import { authService } from "@/services/auth.service";
 import { AppError } from "@/utils/AppError";
+import { validate } from "@/utils/validate";
 import { validateRegister } from "@/validators/auth.validator";
 
 const SEVEN_DAYS = 7 * 24 * 60 * 60 * 1000;
@@ -85,6 +90,25 @@ export const authController = {
     }
 
     res.status(200).json({ user });
+  },
+
+  async forgotPassword(req: Request, res: Response): Promise<void> {
+    const { email } = validate(forgotPasswordSchema, req.body);
+    await authService.requestPasswordReset(email);
+
+    // Same answer whether or not the email has an account.
+    res.status(200).json({
+      message: "If that email has an account, we sent it a reset link.",
+    });
+  },
+
+  async resetPassword(req: Request, res: Response): Promise<void> {
+    const input = validate(resetPasswordSchema, req.body);
+    await authService.resetPassword(input);
+
+    res.clearCookie(REFRESH_COOKIE_NAME, CookieOptions);
+    res.clearCookie(ACCESS_COOKIE_NAME, CookieOptions);
+    res.status(200).json({ message: "Password changed. You can log in now." });
   },
 
   async logout(req: Request, res: Response): Promise<void> {

@@ -1,4 +1,4 @@
-import { pool } from "@/config/database";
+import { pool, type Db } from "@/config/database";
 import { User } from "@/models/user.model";
 
 const toUser = (row: Record<string, any>) =>
@@ -41,6 +41,21 @@ export const userRepository = {
       [id],
     );
     return result.rows[0] ? toUser(result.rows[0]) : null;
+  },
+
+  async findByEmail(email: string): Promise<User | null> {
+    const result = await pool.query(
+      "SELECT id, username, email, created_at FROM users WHERE email = $1",
+      [email],
+    );
+    return result.rows[0] ? toUser(result.rows[0]) : null;
+  },
+
+  async setPasswordHash(id: number, passwordHash: string, db: Db = pool) {
+    await db.query(
+      "UPDATE users SET password_hash = $2, updated_at = NOW() WHERE id = $1",
+      [id, passwordHash],
+    );
   },
 
   // Only for checking a password. Never send the hash to the client.

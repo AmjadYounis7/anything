@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Navigate, useLocation } from "react-router";
-import { Spinner } from "@/components/ui";
+import { PageSpinner } from "@/components/ui";
 import { useAuthStore } from "../auth.store";
 
 export function RequireAuth({ children }: { children: ReactNode }) {
@@ -9,15 +9,7 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   const location = useLocation();
 
   if (isCheckingSession) {
-    return (
-      <div
-        role="status"
-        aria-label="Loading"
-        className="flex min-h-dvh items-center justify-center"
-      >
-        <Spinner className="text-spark size-12" />
-      </div>
-    );
+    return <PageSpinner />;
   }
 
   if (!user) {

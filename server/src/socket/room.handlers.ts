@@ -6,10 +6,9 @@ import { chatService } from "@/services/chat.service";
 import { WRITER_ROLES } from "@/types/roles";
 import { liveCode } from "./liveCode";
 
-const MAX_CODE_LENGTH = 200_000;
 const channel = (roomId: number) => `room:${roomId}`;
 
-type Ack = (reply: { error?: string; code?: string }) => void;
+type Ack = (reply: object) => void;
 
 // Everyone online in a room, once per user (a user may have two tabs open).
 export async function broadcastPresence(io: Server, roomId: number) {
@@ -33,9 +32,15 @@ export function registerRoomHandlers(io: Server, socket: Socket) {
     socket.data.roomId = undefined;
     socket.to(channel(id)).emit("cursor:remove", user.id);
 
-    const left = await io.in(channel(id)).fetchSockets();
-    if (left.length === 0) await liveCode.close(id);
-    else await broadcastPresence(io, id);
+    // Last person left: save, then forget the room unless someone came back
+    // while it was saving.
+    const isEmpty = () => !io.sockets.adapter.rooms.get(channel(id))?.size;
+    if (isEmpty()) {
+      await liveCode.save(id);
+      if (isEmpty()) liveCode.discard(id);
+    } else {
+      await broadcastPresence(io, id);
+    }
   }
 
   socket.on("room:join", async (rawRoomId: unknown, ack: Ack) => {
@@ -50,22 +55,33 @@ export function registerRoomHandlers(io: Server, socket: Socket) {
     if (!room || !member?.role)
       return ack({ error: "You are not in this room" });
 
-    await leaveRoom();
+    if (roomId() !== id) await leaveRoom();
     socket.join(channel(id));
     socket.data.roomId = id;
     socket.data.role = member.role;
 
-    ack({ code: liveCode.get(id) ?? room.code });
+    // { code, version, session }. Joining and reading the code happen in the
+    // same tick, so every later change reaches this socket as an update.
+    ack(liveCode.open(id, room.code));
     await broadcastPresence(io, id);
   });
 
-  socket.on("code:change", (code: unknown) => {
+  // Changes typed on top of `version`. Accepted changes go to everyone in
+  // the room, the sender included (that is how it learns they were accepted).
+  socket.on("code:push", (version: unknown, updates: unknown, ack: Ack) => {
+    if (typeof ack !== "function") return;
     const id = roomId();
-    if (!id || !canWrite() || typeof code !== "string") return;
-    if (code.length > MAX_CODE_LENGTH) return;
+    const accepted =
+      id && canWrite() ? liveCode.push(id, version, updates) : null;
+    if (accepted) io.to(channel(id!)).emit("code:updates", accepted);
+    ack({ ok: accepted !== null });
+  });
 
-    liveCode.set(id, code);
-    socket.to(channel(id)).emit("code:update", code);
+  // Asks for the changes after `version`, e.g. after a reconnect.
+  socket.on("code:pull", (session: unknown, version: unknown, ack: Ack) => {
+    if (typeof ack !== "function") return;
+    const id = roomId();
+    ack((id && liveCode.pull(id, session, version)) || {});
   });
 
   socket.on("cursor:move", (head: unknown) => {

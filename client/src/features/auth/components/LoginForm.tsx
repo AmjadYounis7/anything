@@ -1,4 +1,4 @@
-import { useNavigate, useSearchParams } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import { Button, PasswordField, TextField } from "@/components/ui";
 import { useAuthStore } from "../auth.store";
 import { loginSchema } from "../auth.schemas";
@@ -37,6 +37,12 @@ export function LoginForm() {
         autoComplete="current-password"
         {...field("password")}
       />
+      <Link
+        to="/forgot-password"
+        className="-mt-2 self-start font-semibold underline-offset-4 hover:underline"
+      >
+        Forgot your password?
+      </Link>
       <FormError message={serverError} />
       <Button type="submit" size="lg" className="w-full" loading={isSubmitting}>
         {isSubmitting ? "Logging in" : "Log in"}

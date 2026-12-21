@@ -4,5 +4,5 @@ export enum RoomRole {
   Guest = "guest",
 }
 
-// Roles that can change code, chat and comment.
+// Roles that can change and run code, chat and comment.
 export const WRITER_ROLES = [RoomRole.Owner, RoomRole.Editor];

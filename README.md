@@ -74,6 +74,12 @@ Create the tables once (and again after pulling a new migration):
 pnpm --filter server migrate:up
 ```
 
+New migration files need a number at the start of the name (`0003_...`), which `pnpm --filter server migrate:create <name>` adds for you.
+
+### Forgot password
+
+"Forgot your password?" on the login page emails a link that works once and expires after 1 hour. It uses the same `SMTP_*` values as invitations, and the link points to the first address in `CLIENT_URL`.
+
 ### Email invitations
 
 Owners invite people by email. Fill the `SMTP_*` values in `server/.env` (see `server/.env.example`). With Gmail, turn on 2-step verification and create an [app password](https://myaccount.google.com/apppasswords). Without these values the app still runs, and sending an invite shows "Email is not set up".

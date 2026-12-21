@@ -8,6 +8,32 @@ import type { PublicRoomsQuery, RoomFormInput } from "@/schemas/room.schema";
 import { RoomRole } from "@/types/roles";
 import { AppError } from "@/utils/AppError";
 
+const NAME_TAKEN = "A room with this name already exists. Pick another name.";
+
+// The check gives a clear message. The unique index in the database is what
+// really guarantees it, so a race between two requests ends here as well.
+async function withUniqueName<T>(
+  name: string,
+  exceptRoomId: number,
+  work: () => Promise<T>,
+) {
+  if (await roomRepository.nameExists(name, exceptRoomId)) {
+    throw new AppError(409, NAME_TAKEN);
+  }
+  try {
+    return await work();
+  } catch (error) {
+    const { code, constraint } = error as {
+      code?: string;
+      constraint?: string;
+    };
+    if (code === "23505" && constraint === "rooms_name_unique") {
+      throw new AppError(409, NAME_TAKEN);
+    }
+    throw error;
+  }
+}
+
 export const roomService = {
   async getRoleOrThrow(roomId: number, userId: number): Promise<RoomRole> {
     const result = await roomMemberRepository.findRole(roomId, userId);
@@ -44,15 +70,19 @@ export const roomService = {
 
   // The creator becomes the owner in the same transaction.
   async createRoom(userId: number, input: RoomFormInput) {
-    return withTransaction(async (client) => {
-      const room = await roomRepository.create(userId, input, client);
-      await roomMemberRepository.add(room.id, userId, RoomRole.Owner, client);
-      return room;
-    });
+    return withUniqueName(input.name, 0, () =>
+      withTransaction(async (client) => {
+        const room = await roomRepository.create(userId, input, client);
+        await roomMemberRepository.add(room.id, userId, RoomRole.Owner, client);
+        return room;
+      }),
+    );
   },
 
   async updateRoom(roomId: number, input: RoomFormInput) {
-    await roomRepository.update(roomId, input);
+    await withUniqueName(input.name, roomId, () =>
+      roomRepository.update(roomId, input),
+    );
     return this.getRoom(roomId);
   },
 

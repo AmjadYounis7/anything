@@ -8,7 +8,8 @@ type RoomHeaderProps = {
   role: RoomRole | null;
   canRun: boolean;
   running: boolean;
-  onRun: () => void;
+  // Missing for guests, who can't run code.
+  onRun?: () => void;
   onOpenSettings?: () => void;
   onLeave?: () => void;
 };
@@ -28,7 +29,7 @@ export function RoomHeader({
       // event.code, not event.key: on Mac, Alt + N types "˜" so key would not be "n".
       if (event.altKey && event.code === "KeyN") {
         event.preventDefault();
-        if (canRun && !running && !event.repeat) onRun();
+        if (canRun && !running && !event.repeat) onRun?.();
       }
     }
 
@@ -54,10 +55,13 @@ export function RoomHeader({
         )}
       </div>
       <div className="flex items-center gap-2">
-        <Button disabled={!canRun} loading={running} onClick={onRun}>
-          Run
-        </Button>
-        {room.mainLanguage !== "python" &&
+        {onRun && (
+          <Button disabled={!canRun} loading={running} onClick={onRun}>
+            Run
+          </Button>
+        )}
+        {onRun &&
+          room.mainLanguage !== "python" &&
           room.mainLanguage !== "javascript" && (
             <span className="text-muted hidden text-sm sm:inline">
               Run supports Python and JavaScript rooms.

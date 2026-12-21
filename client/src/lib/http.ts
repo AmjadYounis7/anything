@@ -13,7 +13,13 @@ type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 export type RequestOptions = { method?: Method; body?: unknown };
 
 // Auth calls that must not trigger another refresh when they fail.
-const NO_RETRY = ["/api/auth/login", "/api/auth/register", "/api/auth/refresh"];
+const NO_RETRY = [
+  "/api/auth/login",
+  "/api/auth/register",
+  "/api/auth/refresh",
+  "/api/auth/forgot-password",
+  "/api/auth/reset-password",
+];
 
 let refreshing: Promise<boolean> | null = null;
 

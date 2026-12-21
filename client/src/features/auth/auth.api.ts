@@ -43,6 +43,20 @@ export const authApi = {
     });
   },
 
+  forgotPassword(email: string) {
+    return request<{ message: string }>("/api/auth/forgot-password", {
+      method: "POST",
+      body: { email },
+    });
+  },
+
+  resetPassword(token: string, password: string) {
+    return request<{ message: string }>("/api/auth/reset-password", {
+      method: "POST",
+      body: { token, password },
+    });
+  },
+
   logout() {
     return request<{ message: string }>("/api/auth/logout", { method: "POST" });
   },

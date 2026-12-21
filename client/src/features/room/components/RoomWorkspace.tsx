@@ -12,6 +12,10 @@ import { RoomSettingsDialog } from "./RoomSettingsDialog";
 import { RoomSidePanel } from "./RoomSidePanel";
 import { ConfirmDialog } from "./ConfirmDialog";
 
+// The server stops a program after 5 seconds. If no answer came by now,
+// something else went wrong, so stop showing "Running...".
+const RUN_ANSWER_TIMEOUT_MS = 15_000;
+
 type RoomWorkspaceProps = { room: Room; role: RoomRole; reload: () => void };
 
 // The open room: live editor on the left, people, chat and comments on the right.
@@ -28,6 +32,7 @@ export function RoomWorkspace({ room, role, reload }: RoomWorkspaceProps) {
   const [isRunning, setIsRunning] = useState(false);
   const [isLeaving, setIsLeaving] = useState(false);
   const leavingRef = useRef(false); // true while we leave on purpose
+  const codeRef = useRef(""); // what the editor shows right now
   const live = useLiveRoom(room.id, {
     onRoomChanged: reload,
     onCommentsChanged: comments.reload,
@@ -38,17 +43,29 @@ export function RoomWorkspace({ room, role, reload }: RoomWorkspaceProps) {
     },
   });
 
+  // Guests only watch: running code is for owners and editors.
+  const mayRun = canWrite(role);
   const canRun =
-    live.code !== null &&
+    mayRun &&
+    live.snapshot !== null &&
     (room.mainLanguage === "python" || room.mainLanguage === "javascript");
 
   async function runCode() {
-    if (!canRun || live.code === null || isRunning) return;
+    if (!canRun || isRunning) return;
     setIsRunning(true);
     setRunResult(null);
     setRunError("");
     try {
-      const { result } = await roomsApi.runCode(room.id, live.code);
+      const noAnswer = new Promise<never>((_, reject) =>
+        setTimeout(
+          () => reject(new Error("The server didn't answer. Try again.")),
+          RUN_ANSWER_TIMEOUT_MS,
+        ),
+      );
+      const { result } = await Promise.race([
+        roomsApi.runCode(room.id, codeRef.current),
+        noAnswer,
+      ]);
       setRunResult(result);
     } catch (error) {
       setRunError(
@@ -83,7 +100,7 @@ export function RoomWorkspace({ room, role, reload }: RoomWorkspaceProps) {
         role={role}
         canRun={canRun}
         running={isRunning}
-        onRun={runCode}
+        onRun={mayRun ? runCode : undefined}
         onOpenSettings={
           role === RoomRole.Owner ? () => setSettingsOpen(true) : undefined
         }
@@ -96,17 +113,22 @@ export function RoomWorkspace({ room, role, reload }: RoomWorkspaceProps) {
             {live.error && (
               <ErrorState title="Live editing is off" detail={live.error} />
             )}
-            {!live.error && live.code === null && (
+            {!live.error && live.snapshot === null && (
               <Skeleton className="h-120 rounded-none" />
             )}
-            {live.code !== null && (
+            {live.snapshot !== null && (
               <CodeEditor
-                code={live.code}
+                key={live.snapshot.id}
+                initialCode={live.snapshot.code}
+                version={live.snapshot.version}
+                channel={live.channel}
                 language={room.mainLanguage}
                 readOnly={!canWrite(role)}
                 cursors={live.cursors}
                 label={`Code of ${room.name}`}
-                onChange={live.changeCode}
+                onChange={(code) => {
+                  codeRef.current = code;
+                }}
                 onCursorMove={(head, line) => {
                   live.moveCursor(head);
                   setCursorLine(line);

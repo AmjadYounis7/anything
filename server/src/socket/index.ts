@@ -70,6 +70,8 @@ export async function syncRoomMembers(roomId: number) {
     } else {
       socket.emit("room:removed");
       socket.leave(roomChannel(roomId));
+      socket.data.roomId = undefined;
+      socket.data.role = undefined;
     }
   }
   notifyRoom(roomId, "members:changed");

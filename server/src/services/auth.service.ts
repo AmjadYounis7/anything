@@ -1,8 +1,13 @@
+import crypto from "node:crypto";
+import { withTransaction } from "@/config/database";
+import { env } from "@/config/env";
+import { passwordResetRepository } from "@/repositories/passwordReset.repository";
 import { refreshTokenRepository } from "@/repositories/refreshToken.repository";
 import { userRepository } from "@/repositories/user.repository";
-import type { LoginInput } from "@/schemas/auth.schema";
+import type { LoginInput, ResetPasswordInput } from "@/schemas/auth.schema";
 import type { ProfileInput } from "@/schemas/profile.schema";
 import type { RegisterInput } from "@/schemas/register.schema";
+import { mailService } from "@/services/mail.service";
 import { AppError } from "@/utils/AppError";
 import { sha256 } from "@/utils/hash";
 import { hashPassword, verifyPassword } from "@/utils/password";
@@ -96,6 +101,52 @@ export const authService = {
       passwordHash: input.newPassword
         ? await hashPassword(input.newPassword)
         : undefined,
+    });
+  },
+
+  // Emails a link to choose a new password. It never tells the caller
+  // whether the email has an account, so nobody can use it to find accounts.
+  async requestPasswordReset(email: string): Promise<void> {
+    if (!mailService.isSetUp) {
+      throw new AppError(503, "Email is not set up on the server yet.");
+    }
+
+    const user = await userRepository.findByEmail(email);
+    if (!user) return;
+    // At most one email a minute per account.
+    if (await passwordResetRepository.wasRequestedRecently(user.id)) return;
+
+    const token = crypto.randomBytes(32).toString("hex");
+    await passwordResetRepository.replaceForUser(user.id, sha256(token));
+
+    // Not awaited: the reply takes the same time with or without an account.
+    const link = `${env.clientUrl}/reset-password?token=${token}`;
+    mailService
+      .sendPasswordReset(user.email, user.username, link)
+      .catch((error) =>
+        console.error("Sending password reset email failed:", error),
+      );
+  },
+
+  // The link works once. Changing the password logs out every device.
+  async resetPassword(input: ResetPasswordInput): Promise<void> {
+    await withTransaction(async (client) => {
+      const userId = await passwordResetRepository.consume(
+        sha256(input.token),
+        client,
+      );
+      if (!userId) {
+        throw new AppError(
+          400,
+          "This reset link is invalid or has expired. Ask for a new one.",
+        );
+      }
+      await userRepository.setPasswordHash(
+        userId,
+        await hashPassword(input.password),
+        client,
+      );
+      await refreshTokenRepository.deleteAllForUser(userId, client);
     });
   },
 

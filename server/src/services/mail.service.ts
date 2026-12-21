@@ -22,6 +22,26 @@ type InvitationEmail = {
 };
 
 export const mailService = {
+  isSetUp: transporter !== null,
+
+  async sendPasswordReset(to: string, username: string, link: string) {
+    if (!transporter) {
+      throw new AppError(503, "Email is not set up on the server yet.");
+    }
+
+    await transporter.sendMail({
+      from,
+      to,
+      subject: "Reset your CodeCollab password",
+      text:
+        `Hi ${username},\n\n` +
+        `Someone asked to reset the password of your CodeCollab account. ` +
+        `Open this link to choose a new one:\n${link}\n\n` +
+        `The link works once and expires in 1 hour. If this wasn't you, ` +
+        `ignore this email and your password stays the same.`,
+    });
+  },
+
   async sendInvitation({ to, roomName, invitedBy, role }: InvitationEmail) {
     if (!transporter) {
       throw new AppError(503, "Email is not set up on the server yet.");

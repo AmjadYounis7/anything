@@ -48,6 +48,15 @@ export const registerSchema = z
     message: MESSAGES.passwordsDontMatch,
   });
 
+export const forgotPasswordSchema = z.object({ email });
+
+export const resetPasswordSchema = z
+  .object({ password, confirmPassword: z.string() })
+  .refine((form) => form.password === form.confirmPassword, {
+    path: ["confirmPassword"],
+    message: MESSAGES.passwordsDontMatch,
+  });
+
 // Leaving "New password" empty keeps the current one.
 export const profileSchema = z.object({
   username,

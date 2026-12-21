@@ -110,6 +110,15 @@ export const roomRepository = {
     };
   },
 
+  // Room names are unique for the whole site, ignoring upper/lower case.
+  async nameExists(name: string, exceptRoomId = 0, db: Db = pool) {
+    const result = await db.query(
+      "SELECT 1 FROM rooms WHERE LOWER(name) = LOWER($1) AND id <> $2",
+      [name, exceptRoomId],
+    );
+    return (result.rowCount ?? 0) > 0;
+  },
+
   async create(userId: number, input: RoomFormInput, db: Db = pool) {
     const { rows } = await db.query(
       `INSERT INTO rooms (created_by, name, description, main_language, visibility)

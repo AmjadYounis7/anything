@@ -2,7 +2,7 @@ export { cn } from "./cn";
 export { spotlight } from "./spotlight";
 export { buttonClass } from "./button.styles";
 export { Button, LinkButton } from "./Button";
-export { Spinner } from "./Spinner";
+export { PageSpinner, Spinner } from "./Spinner";
 export { FieldShell } from "./FieldShell";
 export { TextField } from "./TextField";
 export { PasswordField } from "./PasswordField";

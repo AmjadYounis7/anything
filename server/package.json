@@ -4,8 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "migrate:up": "node-pg-migrate up",
-    "migrate:down": "node-pg-migrate down",
+    "migrate:up": "node scripts/prepare-migrations.mjs && node-pg-migrate up",
+    "migrate:down": "node scripts/prepare-migrations.mjs && node-pg-migrate down",
     "migrate:create": "node-pg-migrate create",
     "dev": "tsx watch src/index.ts",
     "build": "esbuild src/index.ts --bundle --platform=node --target=node22 --format=esm --packages=external --outdir=dist",
@@ -13,6 +13,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@codemirror/state": "^6.7.6",
     "argon2": "^0.45.3",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
