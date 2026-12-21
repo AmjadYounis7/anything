@@ -1,4 +1,10 @@
-import { Avatar, Button, RoleBadge, useToast } from "@/components/ui";
+import {
+  Avatar,
+  Button,
+  RoleBadge,
+  SelectControl,
+  useToast,
+} from "@/components/ui";
 import type { OnlineUser } from "@/features/live/useLiveRoom";
 import { userColor } from "@/lib/userColor";
 import { INVITE_ROLE_OPTIONS } from "../rooms.config";
@@ -54,26 +60,19 @@ export function RoomMembers({
                 {member.username}
               </span>
               {canManage ? (
-                <select
+                <SelectControl
                   value={member.role}
+                  options={INVITE_ROLE_OPTIONS}
                   aria-label={`Role of ${member.username}`}
-                  onChange={(event) =>
-                    run(
-                      roomsApi.changeRole(
-                        room.id,
-                        member.userId,
-                        event.target.value as RoomRole,
-                      ),
-                    )
-                  }
-                  className="rounded-control border-line-strong bg-canvas h-9 border px-2 text-sm"
-                >
-                  {INVITE_ROLE_OPTIONS.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(value) => {
+                    if (value === RoomRole.Editor || value === RoomRole.Guest) {
+                      void run(
+                        roomsApi.changeRole(room.id, member.userId, value),
+                      );
+                    }
+                  }}
+                  className="h-9 w-auto min-w-24"
+                />
               ) : (
                 <RoleBadge role={member.role} />
               )}

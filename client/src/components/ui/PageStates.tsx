@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { cn } from "./cn";
 
-type StateProps = { title: string; detail?: ReactNode; action?: ReactNode };
+type StateProps = { title: string; detail?: string; action?: ReactNode };
 
 export function Skeleton({ className }: { className?: string }) {
   return (

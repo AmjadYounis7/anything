@@ -5,7 +5,7 @@ import { Button, ErrorState, LinkButton, Skeleton } from "@/components/ui";
 import { RoomWorkspace } from "@/features/room/components/RoomWorkspace";
 import { useRoom } from "@/features/room/useRoom";
 
-export function RoomPage() {
+export default function RoomPage() {
   const { roomId = "" } = useParams();
   const { room, role, isLoading, error, reload } = useRoom(Number(roomId));
   useTitle(room?.name);
@@ -14,7 +14,7 @@ export function RoomPage() {
     return (
       <AppPage wide>
         <Skeleton className="mb-8 h-24 max-w-xl" />
-        <Skeleton className="rounded-panel h-[480px]" />
+        <Skeleton className="rounded-panel h-120" />
       </AppPage>
     );
   }

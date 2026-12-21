@@ -2,14 +2,40 @@ import { Button, RoleBadge } from "@/components/ui";
 import { timeAgoInline } from "@/lib/format";
 import { languageLabel } from "../rooms.config";
 import type { Room, RoomRole } from "../rooms.types";
-
+import { useEffect } from "react";
 type RoomHeaderProps = {
   room: Room;
   role: RoomRole | null;
+  canRun: boolean;
+  running: boolean;
+  onRun: () => void;
   onOpenSettings?: () => void;
+  onLeave?: () => void;
 };
 
-export function RoomHeader({ room, role, onOpenSettings }: RoomHeaderProps) {
+export function RoomHeader({
+  room,
+  role,
+  canRun,
+  running,
+  onRun,
+  onOpenSettings,
+  onLeave,
+}: RoomHeaderProps) {
+  // Alt + N runs the code, same as clicking Run.
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      // event.code, not event.key: on Mac, Alt + N types "˜" so key would not be "n".
+      if (event.altKey && event.code === "KeyN") {
+        event.preventDefault();
+        if (canRun && !running && !event.repeat) onRun();
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [canRun, running, onRun]);
+
   return (
     <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
       <div className="flex flex-col gap-3">
@@ -27,11 +53,27 @@ export function RoomHeader({ room, role, onOpenSettings }: RoomHeaderProps) {
           <p className="text-ink-2 max-w-[60ch] text-lg">{room.description}</p>
         )}
       </div>
-      {onOpenSettings && (
-        <Button variant="outline" onClick={onOpenSettings}>
-          Room settings
+      <div className="flex items-center gap-2">
+        <Button disabled={!canRun} loading={running} onClick={onRun}>
+          Run
         </Button>
-      )}
+        {room.mainLanguage !== "python" &&
+          room.mainLanguage !== "javascript" && (
+            <span className="text-muted hidden text-sm sm:inline">
+              Run supports Python and JavaScript rooms.
+            </span>
+          )}
+        {onOpenSettings && (
+          <Button variant="outline" onClick={onOpenSettings}>
+            Room settings
+          </Button>
+        )}
+        {onLeave && (
+          <Button variant="outline" onClick={onLeave}>
+            Leave room
+          </Button>
+        )}
+      </div>
     </div>
   );
 }

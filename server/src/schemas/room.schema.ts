@@ -3,13 +3,7 @@ import { RoomRole } from "@/types/roles";
 
 const MAX_INT = 2_147_483_647;
 
-export const LANGUAGES = [
-  "javascript",
-  "typescript",
-  "python",
-  "java",
-  "cpp",
-] as const;
+export const LANGUAGES = ["javascript", "python"] as const;
 
 export const idSchema = z.coerce.number().int().positive().max(MAX_INT);
 export const roomIdSchema = idSchema;

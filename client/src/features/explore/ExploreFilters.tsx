@@ -27,7 +27,7 @@ export function ExploreFilters(props: ExploreFiltersProps) {
         label="Language"
         options={ALL_LANGUAGES}
         value={props.language}
-        onChange={(event) => props.onLanguage(event.target.value)}
+        onChange={props.onLanguage}
       />
     </div>
   );

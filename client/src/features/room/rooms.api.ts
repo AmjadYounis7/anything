@@ -9,6 +9,17 @@ import type {
 } from "./rooms.types";
 
 type Message = { message: string };
+export type RunResult = {
+  status:
+    | "success"
+    | "runtime_error"
+    | "time_limit"
+    | "memory_limit"
+    | "output_limit";
+  stdout: string;
+  stderr: string;
+  exitCode: number | null;
+};
 
 export type PublicRoomsQuery = {
   search: string;
@@ -25,6 +36,12 @@ export const roomsApi = {
   },
   getOne(roomId: number) {
     return request<{ room: Room; role: RoomRole }>(`/api/rooms/${roomId}`);
+  },
+  runCode(roomId: number, code: string) {
+    return request<{ result: RunResult }>(`/api/rooms/${roomId}/run`, {
+      method: "POST",
+      body: { code },
+    });
   },
   create(input: RoomFormValues) {
     return request<{ room: Room }>("/api/rooms", {
@@ -52,6 +69,9 @@ export const roomsApi = {
     return request<{ role: RoomRole }>(`/api/rooms/${roomId}/join`, {
       method: "POST",
     });
+  },
+  leave(roomId: number) {
+    return request<Message>(`/api/rooms/${roomId}/leave`, { method: "POST" });
   },
 
   invite(roomId: number, email: string, role: RoomRole) {

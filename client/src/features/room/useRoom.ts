@@ -24,7 +24,7 @@ export function useRoom(roomId: number) {
 
   useEffect(() => {
     setIsLoading(true);
-    void load();
+    load();
   }, [load]);
 
   return { room, role, isLoading, error, reload: load };

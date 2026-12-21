@@ -83,13 +83,13 @@ export function RoomForm({
         label="Language"
         options={LANGUAGE_OPTIONS}
         value={values.mainLanguage}
-        onChange={(event) => set("mainLanguage")(event.target.value)}
+        onChange={set("mainLanguage")}
       />
       <SelectField
         label="Who can join"
         options={VISIBILITY_OPTIONS}
         value={values.visibility}
-        onChange={(event) => set("visibility")(event.target.value)}
+        onChange={set("visibility")}
       />
       <FormError message={serverError} />
       <div className="mt-2 flex justify-end gap-3">

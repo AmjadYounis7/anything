@@ -26,7 +26,7 @@ export function AppPage({
       <main
         className={cn(
           "relative isolate mx-auto w-full px-4 pt-8 pb-16 sm:px-8 sm:pt-12 xl:px-12",
-          wide ? "max-w-[1400px]" : "max-w-[1200px]",
+          wide ? "max-w-350" : "max-w-300",
         )}
       >
         <div

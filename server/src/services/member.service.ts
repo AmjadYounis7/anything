@@ -23,4 +23,14 @@ export const memberService = {
     await getOtherMemberRole(roomId, userId);
     await roomMemberRepository.remove(roomId, userId);
   },
+  async leave(roomId: number, userId: number) {
+    const result = await roomMemberRepository.findRole(roomId, userId);
+    if (result?.role === RoomRole.Owner) {
+      throw new AppError(
+        403,
+        "The owner can't leave the room. Delete it instead.",
+      );
+    }
+    await roomMemberRepository.remove(roomId, userId);
+  },
 };

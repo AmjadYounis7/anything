@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Button, useToast } from "@/components/ui";
+import { Button, SelectControl, useToast } from "@/components/ui";
 import { FormError } from "@/features/auth/components/FormError";
 import { INVITE_ROLE_OPTIONS } from "../rooms.config";
 import { roomsApi } from "../rooms.api";
@@ -47,18 +47,17 @@ export function InviteForm({ roomId }: { roomId: number }) {
         className={INPUT}
       />
       <div className="flex gap-2">
-        <select
+        <SelectControl
           value={role}
+          options={INVITE_ROLE_OPTIONS}
           aria-label="Role for the invited person"
-          onChange={(event) => setRole(event.target.value as RoomRole)}
-          className={`${INPUT} flex-1`}
-        >
-          {INVITE_ROLE_OPTIONS.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
+          onChange={(value) => {
+            if (value === RoomRole.Editor || value === RoomRole.Guest) {
+              setRole(value);
+            }
+          }}
+          className="h-10 flex-1"
+        />
         <Button type="submit" size="sm" loading={isSending}>
           Send invite
         </Button>

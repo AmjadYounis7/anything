@@ -1,7 +1,12 @@
 import { useId, type ReactNode } from "react";
 import { cn } from "./cn";
 
-export type FieldIds = { id: string; describedBy?: string; invalid: boolean };
+export type FieldIds = {
+  id: string;
+  labelId: string;
+  describedBy?: string;
+  invalid: boolean;
+};
 
 type FieldShellProps = {
   label: ReactNode;
@@ -21,12 +26,13 @@ export function FieldShell({
   children,
 }: FieldShellProps) {
   const id = useId();
+  const labelId = `${id}-label`;
   const messageId = `${id}-msg`;
   const message = error || hint;
 
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
-      <label htmlFor={id} className="font-semibold">
+      <label id={labelId} htmlFor={id} className="font-semibold">
         {label}
         {optional && (
           <span className="text-muted font-normal"> (optional)</span>
@@ -34,6 +40,7 @@ export function FieldShell({
       </label>
       {children({
         id,
+        labelId,
         describedBy: message ? messageId : undefined,
         invalid: !!error,
       })}

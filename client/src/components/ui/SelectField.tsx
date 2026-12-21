@@ -1,12 +1,15 @@
-import type { ReactNode, SelectHTMLAttributes } from "react";
-import { FieldShell, controlClass } from "./FieldShell";
+import type { ReactNode } from "react";
+import { FieldShell } from "./FieldShell";
+import { SelectControl, type SelectOption } from "./SelectControl";
 
-type Option = { value: string; label: string };
-
-type SelectFieldProps = SelectHTMLAttributes<HTMLSelectElement> & {
+type SelectFieldProps = {
   label: ReactNode;
-  options: Option[];
+  options: SelectOption[];
+  value: string;
+  onChange: (value: string) => void;
+  disabled?: boolean;
   error?: string;
+  className?: string;
 };
 
 export function SelectField({
@@ -18,19 +21,15 @@ export function SelectField({
 }: SelectFieldProps) {
   return (
     <FieldShell label={label} error={error} className={className}>
-      {({ id, describedBy, invalid }) => (
-        <select
+      {({ id, labelId, describedBy, invalid }) => (
+        <SelectControl
           {...rest}
           id={id}
           aria-describedby={describedBy}
-          className={controlClass(invalid, "h-12")}
-        >
-          {options.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
+          aria-labelledby={labelId}
+          invalid={invalid}
+          options={options}
+        />
       )}
     </FieldShell>
   );

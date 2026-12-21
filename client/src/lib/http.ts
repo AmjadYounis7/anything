@@ -1,4 +1,4 @@
-export const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:4000";
+export const API_URL = import.meta.env.VITE_API_URL;
 
 export class HttpError extends Error {
   constructor(
@@ -49,7 +49,6 @@ export async function request<T>(
   options: RequestOptions = {},
 ): Promise<T> {
   let response = await send(path, options);
-
   if (response.status === 401 && !NO_RETRY.includes(path)) {
     if (await refreshSession()) response = await send(path, options);
   }

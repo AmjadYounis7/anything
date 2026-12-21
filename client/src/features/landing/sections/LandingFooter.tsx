@@ -36,7 +36,7 @@ export function LandingFooter() {
       </div>
       <p
         aria-hidden="true"
-        className="font-display mt-10 overflow-hidden text-center text-[clamp(72px,19vw,300px)] leading-[0.78] font-bold tracking-[-0.06em] text-transparent select-none [-webkit-text-stroke:1px_#26424c]"
+        className="font-display mt-10 overflow-hidden text-center text-[clamp(72px,19vw,300px)] leading-[0.78] font-bold tracking-[-0.06em] text-transparent select-none [-webkit-text-stroke:1px_#ff8a5c]"
       >
         CodeCollab
       </p>

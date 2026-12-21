@@ -29,7 +29,7 @@ export function useComments(roomId: number) {
   }, [path]);
 
   useEffect(() => {
-    void load();
+    load();
   }, [load]);
 
   async function add(lineNumber: number, text: string) {

@@ -10,9 +10,7 @@ import { NotFound } from "@/pages/NotFound";
 import { Profile } from "@/pages/Profile";
 import { Register } from "@/pages/Register";
 
-const RoomPage = lazy(() =>
-  import("@/pages/RoomPage").then((module) => ({ default: module.RoomPage })),
-);
+const RoomPage = lazy(() => import("@/pages/RoomPage"));
 
 export function App() {
   return (

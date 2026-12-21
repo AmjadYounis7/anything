@@ -13,11 +13,9 @@ type Toast = { id: number; text: string; tone: ToastTone };
 
 const TOAST_DURATION_MS = 3200;
 
-const ToastContext = createContext<(text: string, tone?: ToastTone) => void>(
-  () => {},
-);
-
-export const useToast = () => useContext(ToastContext);
+const ToastContext = createContext<
+  ((text: string, tone?: ToastTone) => void) | null
+>(null);
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
@@ -54,3 +52,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     </ToastContext.Provider>
   );
 }
+
+export const useToast = () => {
+  const ctx = useContext(ToastContext);
+  if (!ctx) {
+    throw new Error("useToast must be used within a ToastProvider");
+  }
+  return ctx;
+};

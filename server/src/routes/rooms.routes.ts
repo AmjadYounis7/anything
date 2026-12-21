@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { commentsController } from "@/controllers/comments.controller";
+import { codeRunController } from "@/controllers/code-run.controller";
 import { membersController } from "@/controllers/members.controller";
 import { messagesController } from "@/controllers/messages.controller";
 import { roomsController } from "@/controllers/rooms.controller";
@@ -21,6 +22,7 @@ router.get("/stats", asyncHandler(roomsController.stats));
 router.get("/public", asyncHandler(roomsController.listPublic));
 
 router.get("/:roomId", anyMember, asyncHandler(roomsController.getOne));
+router.post("/:roomId/run", anyMember, asyncHandler(codeRunController.run));
 router.put("/:roomId", ownerOnly, asyncHandler(roomsController.update));
 router.delete("/:roomId", ownerOnly, asyncHandler(roomsController.remove));
 router.post("/:roomId/join", asyncHandler(roomsController.joinPublic));
@@ -40,6 +42,8 @@ router.delete(
   ownerOnly,
   asyncHandler(membersController.remove),
 );
+
+router.post("/:roomId/leave", anyMember, membersController.leave);
 
 router.get(
   "/:roomId/messages",

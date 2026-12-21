@@ -15,4 +15,5 @@ export { EmptyState, ErrorState, LoadingRows, Skeleton } from "./PageStates";
 export { ToastProvider, useToast } from "./Toast";
 export { Dialog } from "./Dialog";
 export { SelectField } from "./SelectField";
+export { SelectControl } from "./SelectControl";
 export { Pagination } from "./Pagination";

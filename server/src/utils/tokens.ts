@@ -3,10 +3,7 @@ import crypto from "node:crypto";
 import { env } from "@/config/env";
 
 export class TokenPayload {
-  constructor(
-    public userId: number,
-    public role?: string,
-  ) {}
+  constructor(public userId: number) {}
 }
 
 export function generateAccessToken(userId: number): string {
@@ -24,15 +21,11 @@ export function generateRefreshToken(userId: number): string {
 export function verifyAccessToken(token: string): TokenPayload {
   const decoded = jwt.verify(token, env.jwtAccessSecret);
 
-  if (
-    typeof decoded === "string" ||
-    typeof decoded.userId !== "number" ||
-    (decoded.role !== undefined && typeof decoded.role !== "string")
-  ) {
+  if (typeof decoded === "string" || typeof decoded.userId !== "number") {
     throw new Error("Invalid access token payload");
   }
 
-  return new TokenPayload(decoded.userId, decoded.role);
+  return new TokenPayload(decoded.userId);
 }
 
 export function verifyRefreshToken(token: string): TokenPayload {
